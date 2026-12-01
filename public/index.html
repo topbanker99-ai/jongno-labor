@@ -263,6 +263,53 @@ a.hv-card{display:block;cursor:pointer;color:inherit}
 .bl-more .bl-loadmore{min-width:220px}
 .bl-more .bl-loadmore[hidden]{display:none}
 .bl-more .bl-loadmore .n{font-weight:400;font-size:13px;color:var(--ink-faint)}
+/* [1분 노동법 2026-12-01] "1분 노동법" 칸 (#shorts, /api/shorts) — 블로그 카드와 같은 색·테두리.
+   영상은 세로(1080×1920)지만 가운데 정사각형 무대만 보이게 1:1 틀로 자른다.
+   --sh-top: 1:1 틀 위로 숨기는 플레이어 높이(틀 폭 대비 %), --sh-pos: 그림 자르는 세로 위치 — 둘 다 스크립트가 SQUARE_TOP 한 값으로 계산해 넣음 */
+#shorts{--sh-top:25.556%;--sh-pos:32.857%}
+#blog.view-on + #shorts.sh-empty{display:none}   /* 영상을 못 받으면 이슈·칼럼 화면에서는 칸을 숨김(#shorts 화면에서는 준비 중 안내) */
+#blog.view-on + #shorts{padding-top:8px}   /* 이슈·칼럼 화면에서 블로그 목록 바로 밑에 붙을 때 위 여백 줄임 */
+#blog.view-on + #shorts .sec-head{margin-bottom:34px;padding-top:56px;border-top:1px solid var(--line-soft)}
+.sh-none{display:none;text-align:center;margin-top:30px;font-size:14px;color:var(--ink-faint)}
+#shorts.sh-empty .sh-none{display:block}
+.sh-row{display:flex;flex-wrap:wrap;justify-content:center;gap:22px;margin-top:40px}
+.sh-card{flex:0 0 264px;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;border:1px solid var(--line-soft);background:#0B1E33;transition:transform .3s,border-color .3s}
+.sh-card:hover{transform:translateY(-4px);border-color:rgba(220,189,118,.45)}
+.sh-card.playing{transform:none;border-color:rgba(220,189,118,.6)}
+.sh-th{position:relative;display:block;width:100%;aspect-ratio:1/1;background:#05080F;overflow:hidden}
+.sh-cv{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;margin:0;background:none;cursor:pointer;display:block}
+.sh-cv img{width:100%;height:100%;object-fit:cover;object-position:50% var(--sh-pos);display:block}
+/* 플레이어: 폭은 틀과 같고 높이는 16/9배 → 위를 --sh-top만큼 올려 가운데 정사각형만 틀에 남김 (위 제목 줄·아래 조작 막대는 틀 밖) */
+.sh-pl{position:absolute;left:0;top:calc(-1 * var(--sh-top));width:100%;height:177.7778%;pointer-events:none}
+.sh-pl iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.sh-pl.touch{pointer-events:auto}   /* 자동 재생이 막힌 기기: 방문자가 플레이어를 직접 눌러 시작 */
+.sh-shield{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;margin:0;background:transparent;cursor:pointer;display:grid;place-items:center}
+.sh-shield[hidden]{display:none}
+.sh-shield .yt-p{opacity:0;transition:opacity .2s}
+.sh-th.paused .sh-shield .yt-p{opacity:1}
+.sh-snd{position:absolute;right:10px;bottom:12px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(220,189,118,.45);background:rgba(6,17,31,.62);display:grid;place-items:center;cursor:pointer;padding:0}
+.sh-snd svg{width:16px;height:16px;fill:#F1D089}
+.sh-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.08)}
+.sh-bar i{display:block;height:100%;width:0;background:#DCBD76;transition:width .25s linear}
+/* 재생 단추: 그림 속 글자를 덜 가리게 작고 반투명하게(2026-12-01). 누르는 곳은 카드 그림 전체(.sh-cv) 그대로 */
+.sh-th .yt-p{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:rgba(6,17,31,.34);border:1px solid rgba(220,189,118,.42);display:grid;place-items:center;transition:transform .2s,background .2s,opacity .2s}
+.sh-th .yt-p svg{width:16px;height:16px;fill:rgba(241,208,137,.88);margin-left:2px}
+.sh-th .yt-p.re svg{margin-left:0;width:19px;height:19px}
+.sh-cv:hover .yt-p,.sh-cv:focus-visible .yt-p{transform:translate(-50%,-50%) scale(1.08);background:rgba(6,17,31,.6)}
+.sh-th .sh-len{position:absolute;left:10px;top:10px;font-size:11px;font-weight:600;letter-spacing:.04em;color:#F1D089;background:rgba(6,17,31,.62);border:1px solid rgba(220,189,118,.35);border-radius:20px;padding:2px 9px}
+.sh-th .sh-again{position:absolute;left:0;right:0;top:calc(50% + 36px);text-align:center;font-size:13px;font-weight:600;color:#F1D089;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.sh-cv.ended img{filter:brightness(.55)}
+.sh-body{display:block;padding:12px 14px 14px}
+.sh-tt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;font-weight:600;line-height:1.5;color:var(--ink);word-break:keep-all}
+.sh-dt{margin-top:8px;font-size:12.5px;color:var(--ink-faint)}
+@media(max-width:760px){
+  .sh-row{flex-wrap:nowrap;justify-content:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+          margin:30px -26px 0;padding:0 26px 10px;scroll-padding:0 26px;scrollbar-width:none}
+  .sh-row::-webkit-scrollbar{display:none}
+  .sh-card{flex:0 0 74%;scroll-snap-align:start}
+  .sh-card:hover{transform:none}
+  .sh-tt{font-size:13.5px}
+}
 /* 블로그 글 전문 화면 (#blog/글번호) */
 .bp-wrap{max-width:760px;margin:0 auto}
 .bp-back{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;color:var(--gold-2);padding:8px 0;margin-bottom:26px}
@@ -584,6 +631,9 @@ footer{background:var(--navy-900);border-top:1px solid var(--line-soft);padding:
   .nav-right{gap:14px}
   .nav-phone .pt .num{font-size:17px}
   .nav-phone .pt .hrs{display:none}
+}
+@media(max-width:1060px){
+  .menu{gap:14px;font-size:14px}   /* 2026-12-01 메뉴 "1분 노동법" 추가로 961~1060폭에서 메뉴가 로고·전화번호에 붙거나 화면이 옆으로 밀리지 않게 */
 }
 @media(max-width:960px){
   .menu,.nav-phone{display:none}
@@ -922,6 +972,7 @@ h1,h2,h3,h4,h5,h6,.sec-head p,.btn,button,label,.hv-label,.lc-title,.about-name,
       <a href="#ai">AI 상담</a>
       <a href="#cases">주요업무</a>
       <a href="#blog">이슈·칼럼</a>
+      <a href="#shorts" data-shorts-label="short" title="김노무사의 1분 노동법">1분 노동법</a>
       <a href="#location">오시는 길</a>
     </nav>
     <div class="nav-right">
@@ -944,6 +995,7 @@ h1,h2,h3,h4,h5,h6,.sec-head p,.btn,button,label,.hv-label,.lc-title,.about-name,
   <a href="#ai">AI 상담</a>
   <a href="#cases">주요업무</a>
   <a href="#blog">이슈·칼럼</a>
+  <a href="#shorts" data-shorts-label>김노무사의 1분 노동법</a>
   <a href="#location">오시는 길</a>
   <div class="mnav-foot">
     <a href="tel:0269529297" class="mnav-tel">02-6952-9297<em>매일 10:00~20:00</em></a>
@@ -1273,6 +1325,19 @@ h1,h2,h3,h4,h5,h6,.sec-head p,.btn,button,label,.hv-label,.lc-title,.about-name,
   </div>
 </section>
 
+<!-- [2026-12-01] 1분 노동법 (/api/shorts — 재생목록 "1분 노동법"). 이슈·칼럼 화면에서는 블로그 목록 바로 밑, #shorts 메뉴로는 이 칸만 -->
+<section class="block sh-empty" id="shorts" data-view="blog shorts">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow center-eyebrow center">ONE-MINUTE LABOR LAW</span>
+      <h2 data-shorts-label>김노무사의 1분 노동법</h2>
+      <p>김경동 공인노무사가 1분 안에 정리한 노동법. 누르면 바로 재생됩니다.</p>
+    </div>
+    <div class="sh-row" id="shortsRow"></div>
+    <p class="sh-none">영상을 준비하고 있습니다.</p>
+  </div>
+</section>
+
 <!-- 블로그 글 전문 (#blog/글번호, /api/blog-post/글번호 — 원본은 네이버 블로그) -->
 <section class="block" id="blogPost" data-view="blogpost">
   <div class="wrap">
@@ -1329,6 +1394,7 @@ h1,h2,h3,h4,h5,h6,.sec-head p,.btn,button,label,.hv-label,.lc-title,.about-name,
       <a href="#ai"><span class="tx">AI 상담</span></a>
       <a href="#cases"><span class="tx">주요업무</span></a>
       <a href="#blog"><span class="tx">이슈·칼럼</span></a>
+      <a href="#shorts"><span class="tx" data-shorts-label>김노무사의 1분 노동법</span></a>
       <a href="#location"><span class="tx">오시는 길</span></a>
       <a href="#top" class="back"><span class="tx">맨 위로 ↑</span></a>
     </div>
@@ -2193,12 +2259,12 @@ window.addEventListener('load',()=>{
 /* ===== 탭(SPA) 라우터: 상단 메뉴별 화면 전환 ===== */
 (function(){
   document.body.classList.add('spa');
-  const VIEWS = ['home','about','calc','subsidy','ai','cases','contact','blog','blogpost'];
+  const VIEWS = ['home','about','calc','subsidy','ai','cases','contact','blog','blogpost','shorts'];   // 2026-12-01 1분 노동법(shorts) 추가
   const BLOG_POST_RE = /^blog\/(\d{6,15})$/;   // 블로그 글 전문 화면 (#blog/글번호)
   let restoreY = null, prevKey = '';            // 글 → 목록으로 돌아올 때 보던 위치로
   const HASH2VIEW = { '':'home', top:'home', about:'about', practice:'cases', calc:'calc',
                       videos:'home', location:'home',
-                      subsidy:'subsidy', ai:'ai', cases:'cases', contact:'contact', results:'home', blog:'blog', column:'blog', youtube:'blog' };
+                      subsidy:'subsidy', ai:'ai', cases:'cases', contact:'contact', results:'home', blog:'blog', column:'blog', youtube:'shorts', shorts:'shorts' };   // 2026-12-01 옛 #youtube도 1분 노동법 화면으로
   // 화면을 켠 뒤 맨 위가 아니라 그 칸으로 내려갈 주소 (2026-11-23 H1: 오시는길 → 지도 칸)
   const SCROLL_TO = { location:'location' };
   const secs = Array.from(document.querySelectorAll('section[data-view]'));
@@ -2442,6 +2508,173 @@ window.addEventListener('load',()=>{
   // 주소로 바로 들어온 경우 (#blog/글번호) — 라우터가 이 코드보다 먼저 돌았으므로 여기서 엶
   const first = location.hash.replace('#', '').match(/^blog\/(\d{6,15})$/);
   if (first) openPost(first[1]);
+})();
+</script>
+<script>
+/* ===== [2026-12-01] 1분 노동법 칸 (/api/shorts) =====
+   · 처음에는 그림만 보여 주고, 누를 때 그 자리에 플레이어(youtube-nocookie.com, 유튜브 IFrame API)를 넣어 재생 → 처음 열 때 가볍게
+   · 세로 영상 가운데 정사각형 무대만 1:1 틀에 보임(플레이어를 세로로 키워 위아래를 틀 밖으로). 위 제목 줄·아래 조작 막대도 틀 밖
+   · 플레이어 위에 투명 덮개를 얹어 누르면 멈춤/재생만 됨 → 유튜브 로고·제목·채널을 눌러 유튜브로 넘어가는 길을 막음
+   · 영상이 끝나면 플레이어를 걷고 우리 그림 + "다시 보기"로 덮음(끝난 뒤 유튜브 추천 화면이 안 보이게)
+   · 한 번에 한 영상만 재생. 다른 영상을 누르거나 다른 화면으로 가면 앞 영상은 그림으로 되돌림(소리 멈춤) */
+(function(){
+  const SHORTS_LABEL = '김노무사의 1분 노동법';   // ← 칸 제목·휴대폰 메뉴·아래 바로가기 이름. 여기 한 곳만 바꾸면 된다
+  const SHORTS_MENU_LABEL = '1분 노동법';         // ← PC 상단 메뉴만 짧게(전체 이름이면 1440폭에서 로고에 붙고 1024폭 이하에서 화면이 옆으로 밀림, 2026-12-01 측정)
+  // ← 정사각형 무대 위치: 1080×1920 영상에서 보일 정사각형(1080×1080)의 위 끝 / 1920.
+  //   276 = 제목 띠(317부터)와 무대(435~1315)를 다 담는 자리. 쇼츠 틀(도구\shorts_html_template.html의 stage)이 바뀌면 여기만 고친다
+  const SQUARE_TOP = 276 / 1920;
+  const PLAYER_HOST = 'https://www.youtube-nocookie.com';
+  document.querySelectorAll('[data-shorts-label]').forEach(e => { e.textContent = e.dataset.shortsLabel === 'short' ? SHORTS_MENU_LABEL : SHORTS_LABEL; });
+  const sec = document.getElementById('shorts');
+  const row = document.getElementById('shortsRow');
+  if (!sec || !row) return;
+  {
+    const r = 16 / 9, top = SQUARE_TOP * r;   // 틀 폭을 1로 볼 때 위로 숨길 높이
+    sec.style.setProperty('--sh-top', (top * 100).toFixed(3) + '%');
+    sec.style.setProperty('--sh-pos', (top / (r - 1) * 100).toFixed(3) + '%');
+  }
+  const okId = (id) => /^[\w-]{11}$/.test(id || '');
+  const dot = (d) => String(d || '').replace(/-/g, '.');
+  const el = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
+  const ICON = {
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+    again: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>',
+    sndOn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg>',
+    sndOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm18.7 1.4-1.4-1.4L18 11.3 15.7 9l-1.4 1.4 2.3 2.3-2.3 2.3 1.4 1.4 2.3-2.3 2.3 2.3 1.4-1.4-2.3-2.3z"/></svg>'
+  };
+  let playing = null;   // 지금 재생 중인 카드
+
+  // 유튜브 IFrame API는 처음 누를 때 한 번만 불러온다. 6초 안에 안 되면 실패로 보고 덮개 없는 플레이어로 대신함
+  let apiP = null;
+  function loadApi(){
+    if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+    if (apiP) return apiP;
+    apiP = new Promise((ok, no) => {
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function(){ if (typeof prev === 'function') try { prev(); } catch (e) {} ok(window.YT); };
+      const s = document.createElement('script');
+      s.src = 'https://www.youtube.com/iframe_api'; s.async = true;
+      s.onerror = () => no(new Error('api'));
+      document.head.appendChild(s);
+      setTimeout(() => no(new Error('timeout')), 6000);
+    });
+    apiP.catch(() => { apiP = null; });
+    return apiP;
+  }
+
+  function cover(th, v, ended){
+    th.innerHTML = '';
+    th.classList.remove('paused');
+    const b = el('button', 'sh-cv' + (ended ? ' ended' : '')); b.type = 'button';
+    b.setAttribute('aria-label', `${v.title} — ${ended ? '다시 보기' : '영상 재생'}`);
+    const img = el('img');
+    img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+    img.onerror = () => { if (/oar2\.jpg$/.test(img.src)) img.src = `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`; };
+    img.src = `https://i.ytimg.com/vi/${v.id}/oar2.jpg`;   // 세로(9:16) 그림을 1:1로 잘라 가운데 무대만 (--sh-pos)
+    b.appendChild(img);
+    const len = el('span', 'sh-len'); len.textContent = '1분'; b.appendChild(len);
+    const p = el('span', 'yt-p' + (ended ? ' re' : '')); p.innerHTML = ended ? ICON.again : ICON.play; b.appendChild(p);
+    if (ended) { const t = el('span', 'sh-again'); t.textContent = '다시 보기'; b.appendChild(t); }
+    b.addEventListener('click', () => play(th.closest('.sh-card')));
+    th.appendChild(b);
+  }
+  function stop(card, ended){
+    if (!card) return;
+    const st = card._st; card._st = null;
+    if (st) { clearInterval(st.tick); clearTimeout(st.wait); try { st.yt && st.yt.destroy(); } catch (e) {} }
+    card.classList.remove('playing');
+    cover(card.querySelector('.sh-th'), card._v, ended);
+    if (playing === card) playing = null;
+  }
+  function play(card){
+    if (!card) return;
+    if (playing && playing !== card) stop(playing);
+    if (card._st) return;
+    const v = card._v, th = card.querySelector('.sh-th');
+    th.innerHTML = '';
+    const pl = el('div', 'sh-pl'); const host = el('div'); pl.appendChild(host); th.appendChild(pl);
+    const shield = el('button', 'sh-shield'); shield.type = 'button'; shield.setAttribute('aria-label', '멈춤 / 재생');
+    const ip = el('span', 'yt-p'); ip.innerHTML = ICON.play; shield.appendChild(ip);
+    const snd = el('button', 'sh-snd'); snd.type = 'button'; snd.setAttribute('aria-label', '소리 끄기'); snd.innerHTML = ICON.sndOn;
+    const bar = el('div', 'sh-bar'); const fill = el('i'); bar.appendChild(fill);
+    th.appendChild(shield); th.appendChild(snd); th.appendChild(bar);
+    const st = card._st = { yt: null, tick: 0, wait: 0, started: false };
+    card.classList.add('playing');
+    playing = card;
+
+    loadApi().then(YT => {
+      if (card._st !== st) return;   // 그사이 멈춤
+      st.yt = new YT.Player(host, {
+        host: PLAYER_HOST, videoId: v.id, width: '100%', height: '100%',
+        playerVars: { autoplay: 1, playsinline: 1, rel: 0, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, cc_load_policy: 0, origin: location.origin },
+        events: {
+          onReady: (e) => {
+            const f = e.target.getIframe && e.target.getIframe();
+            if (f) { f.title = v.title; f.referrerPolicy = 'strict-origin-when-cross-origin'; }
+            try { e.target.playVideo(); } catch (x) {}
+            // 자동 재생이 막힌 기기(일부 휴대폰): 3초 안에 시작 안 하면 덮개를 걷어 방문자가 플레이어를 직접 누르게 함
+            st.wait = setTimeout(() => { if (!st.started) { shield.hidden = true; snd.hidden = true; pl.classList.add('touch'); } }, 3000);
+          },
+          onStateChange: (e) => {
+            const s = e.data;
+            if (s === 1) {   // 재생
+              st.started = true; shield.hidden = false; snd.hidden = false; pl.classList.remove('touch'); th.classList.remove('paused');
+              clearInterval(st.tick);
+              st.tick = setInterval(() => { try { const d = st.yt.getDuration(), t = st.yt.getCurrentTime(); if (d > 0) fill.style.width = Math.min(100, t / d * 100) + '%'; } catch (x) {} }, 250);
+            } else if (s === 2) {   // 멈춤
+              th.classList.add('paused'); clearInterval(st.tick);
+            } else if (s === 0) {   // 끝남 → 유튜브 추천 화면 대신 우리 그림 + 다시 보기
+              fill.style.width = '100%';
+              stop(card, true);
+            }
+          }
+        }
+      });
+    }).catch(() => {
+      if (card._st !== st) return;
+      // IFrame API를 못 불러오면: 같은 1:1 자르기로 플레이어만 넣는다(덮개·끝난 뒤 덮기 없음 — 끝나면 유튜브 화면이 보일 수 있음)
+      shield.remove(); snd.remove(); bar.remove();
+      const f = el('iframe');
+      f.src = `${PLAYER_HOST}/embed/${v.id}?autoplay=1&playsinline=1&rel=0&controls=0&fs=0&iv_load_policy=3`;
+      f.title = v.title;
+      f.allow = 'autoplay; encrypted-media; picture-in-picture';
+      f.referrerPolicy = 'strict-origin-when-cross-origin';   // 퍼가기 재생에는 보내는 사이트 주소가 필요
+      pl.innerHTML = ''; pl.appendChild(f); pl.classList.add('touch');
+    });
+
+    shield.addEventListener('click', () => {
+      const y = st.yt; if (!y || !y.getPlayerState) return;
+      if (y.getPlayerState() === 1) y.pauseVideo(); else y.playVideo();
+    });
+    snd.addEventListener('click', () => {
+      const y = st.yt; if (!y || !y.isMuted) return;
+      if (y.isMuted()) { y.unMute(); snd.innerHTML = ICON.sndOn; snd.setAttribute('aria-label', '소리 끄기'); }
+      else { y.mute(); snd.innerHTML = ICON.sndOff; snd.setAttribute('aria-label', '소리 켜기'); }
+    });
+  }
+  function card(v){
+    const c = el('article', 'sh-card'); c._v = v;
+    const th = el('div', 'sh-th');
+    c.appendChild(th);
+    cover(th, v, false);
+    const b = el('div', 'sh-body');
+    const t = el('h3', 'sh-tt'); t.textContent = v.title;
+    const d = el('div', 'sh-dt'); d.textContent = dot(v.date);
+    b.appendChild(t); b.appendChild(d); c.appendChild(b);
+    return c;
+  }
+  // 다른 화면으로 가면 재생 멈춤 (칸이 숨어도 소리는 계속 나기 때문)
+  window.addEventListener('hashchange', () => { if (playing) stop(playing); });
+
+  fetch('/api/shorts?limit=12', { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : null)
+    .then(j => {
+      const items = (j && Array.isArray(j.items) ? j.items : []).filter(v => v && okId(v.id) && v.title);
+      if (!items.length) return;
+      items.forEach(v => row.appendChild(card(v)));
+      sec.classList.remove('sh-empty');
+    })
+    .catch(() => {});
 })();
 </script>
 <script>(function(){var v=document.querySelector('.hero-motion');if(!v)return;var on=function(){v.classList.add('on')};if(v.readyState>=2){on()}else{v.addEventListener('loadeddata',on,{once:true});setTimeout(on,4000);}})();</script>

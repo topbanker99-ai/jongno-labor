@@ -33,6 +33,7 @@ import express from 'express';
 import cors from 'cors';
 import fetch from 'node-fetch';
 import nodemailer from 'nodemailer';
+import { mountShorts } from './shorts.js';   // 2026-12-01 "김노무사의 1분 노동법" 칸 (/api/shorts, 유튜브 재생목록 RSS)
 
 // [블로그 최신 글] 홈페이지에서 빼고 싶은 네이버 블로그 카테고리 이름 (RSS의 category 값과 똑같이 적기)
 // 예: const BLOG_EXCLUDE_CATEGORIES = ['사는 이야기'];   ← 일상글을 빼고 싶을 때
@@ -238,6 +239,7 @@ const ROBOTS_OPEN = [
   'User-agent: *',
   'Allow: /',
   'Allow: /api/blog-posts',
+  'Allow: /api/shorts',
   'Disallow: /api/',
   '',
   `Sitemap: ${SITE_URL}/sitemap.xml`,
@@ -958,6 +960,9 @@ app.get('/api/blog-posts', ipLimit('bp', 300), async (req, res) => {
     send(blogCache.items, { stale: true });   // 마지막 성공 결과(없으면 빈 목록)
   }
 });
+
+// 5-2b) 김노무사의 1분 노동법 — GET /api/shorts (shorts.js: 재생목록 RSS, 1시간 캐시, 실패 시 마지막 목록)
+mountShorts(app, { fx, ipLimit });
 
 /* ============================================================
    5-3) 블로그 글 전문 — 홈페이지 안에서 읽기 (2026-11-23)
