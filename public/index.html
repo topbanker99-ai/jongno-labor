@@ -310,6 +310,17 @@ a.hv-card{display:block;cursor:pointer;color:inherit}
   .sh-card:hover{transform:none}
   .sh-tt{font-size:13.5px}
 }
+/* [2026-12-01] 첫 화면 "김노무사의 1분 노동법" 띠 — "최신 이슈·칼럼" 띠 바로 아래, 같은 제목 모양(.hv-label). 카드는 위 .sh-card 그대로.
+   히어로 안에 넣으면 배경 그림이 늘어나 인물이 커지므로 히어로 밖 별도 칸으로 둠. 영상이 0개면 칸 전체 숨김(.sh-empty) */
+#homeShorts{--sh-top:25.556%;--sh-pos:32.857%;position:relative;padding:4px 0 56px}
+#homeShorts.sh-empty{display:none}
+#homeShorts .sh-row{justify-content:flex-start;gap:18px;margin-top:0}
+#homeShorts .sh-card{flex:0 0 230px}
+@media(max-width:760px){
+  #homeShorts{padding:0 0 30px}
+  #homeShorts .sh-row{gap:12px;margin:0 -26px}
+  #homeShorts .sh-card{flex:0 0 66%}
+}
 /* 블로그 글 전문 화면 (#blog/글번호) */
 .bp-wrap{max-width:760px;margin:0 auto}
 .bp-back{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;color:var(--gold-2);padding:8px 0;margin-bottom:26px}
@@ -1025,6 +1036,14 @@ h1,h2,h3,h4,h5,h6,.sec-head p,.btn,button,label,.hv-label,.lc-title,.about-name,
       <div class="hv-label"><span class="hv-rule"></span>최신 이슈·칼럼<a class="hv-more" href="#blog">더 보기 →</a></div>
       <div class="vstrip" id="heroBlog" hidden></div>
     </div>
+  </div>
+</section>
+
+<!-- [2026-12-01] 첫 화면 1분 노동법 띠 (최신 3개, /api/shorts — 아래 1분 노동법 칸과 한 번 받은 목록을 같이 씀). 영상이 없으면 숨김 -->
+<section class="sh-empty" id="homeShorts" data-view="home">
+  <div class="wrap">
+    <div class="hv-label"><span class="hv-rule"></span><span data-shorts-label>김노무사의 1분 노동법</span><a class="hv-more" href="#shorts">더 보기 →</a></div>
+    <div class="sh-row" id="homeShortsRow"></div>
   </div>
 </section>
 
@@ -2528,10 +2547,15 @@ window.addEventListener('load',()=>{
   const sec = document.getElementById('shorts');
   const row = document.getElementById('shortsRow');
   if (!sec || !row) return;
+  const homeSec = document.getElementById('homeShorts');      // 첫 화면 띠 (2026-12-01)
+  const homeRow = document.getElementById('homeShortsRow');
+  const HOME_COUNT = 3;                                        // 첫 화면에는 최신 3개
   {
     const r = 16 / 9, top = SQUARE_TOP * r;   // 틀 폭을 1로 볼 때 위로 숨길 높이
-    sec.style.setProperty('--sh-top', (top * 100).toFixed(3) + '%');
-    sec.style.setProperty('--sh-pos', (top / (r - 1) * 100).toFixed(3) + '%');
+    [sec, homeSec].forEach(s => { if (!s) return;
+      s.style.setProperty('--sh-top', (top * 100).toFixed(3) + '%');
+      s.style.setProperty('--sh-pos', (top / (r - 1) * 100).toFixed(3) + '%');
+    });
   }
   const okId = (id) => /^[\w-]{11}$/.test(id || '');
   const dot = (d) => String(d || '').replace(/-/g, '.');
@@ -2673,6 +2697,8 @@ window.addEventListener('load',()=>{
       if (!items.length) return;
       items.forEach(v => row.appendChild(card(v)));
       sec.classList.remove('sh-empty');
+      // 첫 화면 띠: 같은 목록의 앞 3개(카드는 따로 만들지만 재생·멈춤은 위 play/stop을 같이 써서 한 번에 한 영상만)
+      if (homeSec && homeRow) { items.slice(0, HOME_COUNT).forEach(v => homeRow.appendChild(card(v))); homeSec.classList.remove('sh-empty'); }
     })
     .catch(() => {});
 })();
