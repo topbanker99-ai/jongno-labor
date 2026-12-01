@@ -314,12 +314,32 @@ a.hv-card{display:block;cursor:pointer;color:inherit}
    히어로 안에 넣으면 배경 그림이 늘어나 인물이 커지므로 히어로 밖 별도 칸으로 둠. 영상이 0개면 칸 전체 숨김(.sh-empty) */
 #homeShorts{--sh-top:25.556%;--sh-pos:32.857%;position:relative;padding:4px 0 56px}
 #homeShorts.sh-empty{display:none}
-#homeShorts .sh-row{justify-content:flex-start;gap:18px;margin-top:0}
-#homeShorts .sh-card{flex:0 0 230px}
+#homeShorts .sh-row{justify-content:flex-start}   /* 줄 모양·카드 폭은 .car (2026-12-01 8개 넘기기) */
+#homeShorts .car>.sh-card{flex:0 0 calc((100% - 3 * var(--car-gap)) / 4)}
 @media(max-width:760px){
   #homeShorts{padding:0 0 30px}
-  #homeShorts .sh-row{gap:12px;margin:0 -26px}
-  #homeShorts .sh-card{flex:0 0 66%}
+  #homeShorts .car>.sh-card{flex:0 0 66%}
+}
+/* [2026-12-01] 첫 화면 넘기기 줄(.car) — "최신 이슈·칼럼"(#heroBlog)·"1분 노동법"(#homeShortsRow) 두 띠 공용. 최대 8개.
+   PC: 한 화면 4개(폭은 예전 그대로 230픽셀×4), 제목 줄 오른쪽 ‹ › 단추로 한 화면씩. 휴대폰(760 이하): 손가락으로 넘기기, 다음 카드가 조금 보임, 단추 숨김.
+   위아래 padding/음수 margin은 카드가 떠오르는 효과·그림자가 잘리지 않게 하는 여유 */
+.car{--car-gap:18px;display:flex;flex-wrap:nowrap;gap:var(--car-gap);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+  overscroll-behavior-x:contain;scrollbar-width:none;max-width:calc(4 * 230px + 3 * 18px);padding:6px 0 30px;margin:-6px 0 -30px}
+.car::-webkit-scrollbar{display:none}
+.car[hidden]{display:none!important}
+.car>*{flex:0 0 calc((100% - 3 * var(--car-gap)) / 4);min-width:0;scroll-snap-align:start}
+.car-head{max-width:calc(4 * 230px + 3 * 18px)}
+.car-nav{margin-left:14px;display:flex;gap:8px;position:relative;z-index:4}   /* "더 보기 →" 바로 옆(오른쪽 끝에 두면 히어로 인물 사진·이름판에 겹침) */
+.car-nav[hidden]{display:none}
+.car-btn{width:34px;height:34px;border-radius:50%;border:1px solid rgba(220,189,118,.45);background:rgba(6,17,31,.55);display:grid;place-items:center;cursor:pointer;padding:0;transition:opacity .2s,background .2s,border-color .2s}
+.car-btn svg{width:16px;height:16px;fill:none;stroke:#F1D089;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.car-btn:hover:not(:disabled){background:rgba(220,189,118,.16);border-color:rgba(220,189,118,.8)}
+.car-btn:focus-visible{outline:2px solid #F1D089;outline-offset:2px}
+.car-btn:disabled{opacity:.35;cursor:default}
+@media(max-width:760px){
+  .car{--car-gap:12px;max-width:none;margin:-6px -26px -30px;padding:6px 26px 30px;scroll-padding:0 26px}
+  .car>*{flex:0 0 66%}
+  .car-nav{display:none!important}
 }
 /* 블로그 글 전문 화면 (#blog/글번호) */
 .bp-wrap{max-width:760px;margin:0 auto}
@@ -1030,20 +1050,20 @@ h1,h2,h3,h4,h5,h6,.sec-head p,.btn,button,label,.hv-label,.lc-title,.about-name,
       </div>
     </div>
 </div>
-  <!-- 히어로 하단 블로그 띠 (네이버 블로그 최신 글 4개, /api/blog-posts) -->
+  <!-- 히어로 하단 블로그 띠 (네이버 블로그 최신 글 8개, /api/blog-posts — PC는 4개씩 ‹ › 단추로, 휴대폰은 옆으로 넘김. 2026-12-01) -->
   <div class="hero-videos">
     <div class="wrap">
-      <div class="hv-label"><span class="hv-rule"></span>최신 이슈·칼럼<a class="hv-more" href="#blog">더 보기 →</a></div>
-      <div class="vstrip" id="heroBlog" hidden></div>
+      <div class="hv-label car-head"><span class="hv-rule"></span>최신 이슈·칼럼<a class="hv-more" href="#blog">더 보기 →</a><span class="car-nav" data-car-for="heroBlog" hidden><button type="button" class="car-btn" data-dir="-1" aria-label="이전 이슈·칼럼 보기" aria-controls="heroBlog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="car-btn" data-dir="1" aria-label="다음 이슈·칼럼 보기" aria-controls="heroBlog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span></div>
+      <div class="vstrip car" id="heroBlog" hidden></div>
     </div>
   </div>
 </section>
 
-<!-- [2026-12-01] 첫 화면 1분 노동법 띠 (최신 3개, /api/shorts — 아래 1분 노동법 칸과 한 번 받은 목록을 같이 씀). 영상이 없으면 숨김 -->
+<!-- [2026-12-01] 첫 화면 1분 노동법 띠 (최신 8개, PC는 4개씩 ‹ › 단추로·휴대폰은 옆으로 넘김, /api/shorts — 아래 1분 노동법 칸과 한 번 받은 목록을 같이 씀). 영상이 없으면 숨김 -->
 <section class="sh-empty" id="homeShorts" data-view="home">
   <div class="wrap">
-    <div class="hv-label"><span class="hv-rule"></span><span data-shorts-label>김노무사의 1분 노동법</span><a class="hv-more" href="#shorts">더 보기 →</a></div>
-    <div class="sh-row" id="homeShortsRow"></div>
+    <div class="hv-label car-head"><span class="hv-rule"></span><span data-shorts-label>김노무사의 1분 노동법</span><a class="hv-more" href="#shorts">더 보기 →</a><span class="car-nav" data-car-for="homeShortsRow" hidden><button type="button" class="car-btn" data-dir="-1" aria-label="이전 1분 노동법 영상 보기" aria-controls="homeShortsRow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="car-btn" data-dir="1" aria-label="다음 1분 노동법 영상 보기" aria-controls="homeShortsRow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span></div>
+    <div class="sh-row car" id="homeShortsRow"></div>
   </div>
 </section>
 
@@ -2395,7 +2415,37 @@ window.addEventListener('load',()=>{
   route();
 })();
 
-/* ===== 블로그 최신 글: 히어로 띠 4개 + 블로그 섹션 16개 (실패하면 '블로그에서 보기' 링크만 남김) ===== */
+/* ===== [2026-12-01] 첫 화면 넘기기 줄(.car) 단추 — 이슈·칼럼 띠와 1분 노동법 띠가 같이 씀 =====
+   window.__car(줄): 카드를 다 넣은 뒤 부른다. 제목 줄의 [data-car-for="줄 id"] ‹ › 단추로 한 화면(4개)씩 넘김.
+   넘칠 것이 없으면(4개 이하) 단추를 숨기고, 처음·끝에서는 그쪽 단추를 흐리게(누를 수 없게) 한다. 휴대폰 폭에서는 CSS가 단추를 숨김 */
+window.__car = function(row){
+  if (!row || row._car) return;
+  const nav = document.querySelector('[data-car-for="' + row.id + '"]');
+  if (!nav) return;
+  row._car = true;
+  const [prev, next] = nav.querySelectorAll('.car-btn');
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let raf = 0;
+  function sync(){
+    raf = 0;
+    const max = row.scrollWidth - row.clientWidth;
+    nav.hidden = row.children.length <= 4 || max <= 2;
+    prev.disabled = row.scrollLeft <= 2;
+    next.disabled = row.scrollLeft >= max - 2;
+  }
+  const later = () => { if (!raf) raf = requestAnimationFrame(sync); };
+  function go(dir){
+    const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+    row.scrollBy({ left: dir * (row.clientWidth + gap), behavior: still ? 'auto' : 'smooth' });
+  }
+  prev.addEventListener('click', () => go(-1));
+  next.addEventListener('click', () => go(1));
+  row.addEventListener('scroll', later, { passive: true });
+  window.addEventListener('resize', later);
+  sync();
+};
+
+/* ===== 블로그 최신 글: 히어로 띠 8개(넘기기) + 블로그 섹션 16개 (실패하면 '블로그에서 보기' 링크만 남김) ===== */
 (function(){
   const heroBox = document.getElementById('heroBlog');
   const gridBox = document.getElementById('blogGrid');
@@ -2439,6 +2489,7 @@ window.addEventListener('load',()=>{
   }
   // ---- 목록: 처음 16개, '더 보기'로 16개씩 (RSS가 주는 만큼, 최대 50)
   const PAGE = 16;
+  const HERO_COUNT = 8;   // 첫 화면 띠 글 수 (2026-12-01 4→8, 같은 목록에서 앞 8개 — API를 따로 부르지 않음)
   const moreBtn = document.getElementById('blogMore');
   let all = [], shown = 0, cameFromList = false;
   function showMore(){
@@ -2452,7 +2503,7 @@ window.addEventListener('load',()=>{
     .then(j => {
       const items = (j && Array.isArray(j.items) ? j.items : []).filter(p => p && p.title && okLink(p.link));
       if (!items.length) return;
-      if (heroBox) { items.slice(0, 4).forEach(p => heroBox.appendChild(card(p, 'hero'))); heroBox.hidden = false; }
+      if (heroBox) { items.slice(0, HERO_COUNT).forEach(p => heroBox.appendChild(card(p, 'hero'))); heroBox.hidden = false; window.__car(heroBox); }
       if (gridBox) { all = items; showMore(); gridBox.hidden = false; }
     })
     .catch(() => {});
@@ -2549,7 +2600,7 @@ window.addEventListener('load',()=>{
   if (!sec || !row) return;
   const homeSec = document.getElementById('homeShorts');      // 첫 화면 띠 (2026-12-01)
   const homeRow = document.getElementById('homeShortsRow');
-  const HOME_COUNT = 3;                                        // 첫 화면에는 최신 3개
+  const HOME_COUNT = 8;                                        // 첫 화면에는 최신 8개(PC 4개씩 넘기기, 2026-12-01 3→8)
   {
     const r = 16 / 9, top = SQUARE_TOP * r;   // 틀 폭을 1로 볼 때 위로 숨길 높이
     [sec, homeSec].forEach(s => { if (!s) return;
@@ -2697,8 +2748,16 @@ window.addEventListener('load',()=>{
       if (!items.length) return;
       items.forEach(v => row.appendChild(card(v)));
       sec.classList.remove('sh-empty');
-      // 첫 화면 띠: 같은 목록의 앞 3개(카드는 따로 만들지만 재생·멈춤은 위 play/stop을 같이 써서 한 번에 한 영상만)
-      if (homeSec && homeRow) { items.slice(0, HOME_COUNT).forEach(v => homeRow.appendChild(card(v))); homeSec.classList.remove('sh-empty'); }
+      // 첫 화면 띠: 같은 목록의 앞 HOME_COUNT개(카드는 따로 만들지만 재생·멈춤은 위 play/stop을 같이 써서 한 번에 한 영상만)
+      if (homeSec && homeRow) {
+        items.slice(0, HOME_COUNT).forEach(v => homeRow.appendChild(card(v))); homeSec.classList.remove('sh-empty');
+        window.__car && window.__car(homeRow);
+        // 넘겨서 재생 중인 카드가 반 넘게 화면 밖으로 나가면 멈추고 그림으로 되돌림(안 보이는 카드에서 소리만 나지 않게)
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver(es => es.forEach(e => { if (e.target === playing && e.intersectionRatio < 0.5) stop(e.target); }), { root: homeRow, threshold: [0, 0.5] });
+          homeRow.querySelectorAll('.sh-card').forEach(c => io.observe(c));
+        }
+      }
     })
     .catch(() => {});
 })();
