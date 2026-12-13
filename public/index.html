@@ -2487,7 +2487,7 @@ window.__car = function(row){
     body.appendChild(t); body.appendChild(d); a.appendChild(body);
     return a;
   }
-  // ---- 목록: 처음 16개, '더 보기'로 16개씩 (RSS가 주는 만큼, 최대 50)
+  // ---- 목록: 처음 16개, '더 보기'로 16개씩 (RSS + 누적 목록, 서버 상한 500 — 2026-12-13)
   const PAGE = 16;
   const HERO_COUNT = 8;   // 첫 화면 띠 글 수 (2026-12-01 4→8, 같은 목록에서 앞 8개 — API를 따로 부르지 않음)
   const moreBtn = document.getElementById('blogMore');
@@ -2498,7 +2498,7 @@ window.__car = function(row){
     if (moreBtn) { moreBtn.hidden = shown >= all.length; moreBtn.querySelector('.n').textContent = `(${shown} / ${all.length})`; }
   }
   if (moreBtn) moreBtn.addEventListener('click', showMore);
-  fetch('/api/blog-posts?limit=50', { cache: 'no-store' })
+  fetch('/api/blog-posts?limit=500', { cache: 'no-store' })
     .then(r => r.ok ? r.json() : null)
     .then(j => {
       const items = (j && Array.isArray(j.items) ? j.items : []).filter(p => p && p.title && okLink(p.link));

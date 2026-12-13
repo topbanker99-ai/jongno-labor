@@ -894,13 +894,21 @@ app.get('/api/youtube/latest', ipLimit('yt', 60), async (req, res) => {
 
 /* ============================================================
    5-2) 블로그 최신 글 — 김경동 노무사 네이버 블로그 RSS (프록시, 키 불필요)
-        GET /api/blog-posts?limit=6 → { count, items:[{title, link, date, thumb}] }
+        GET /api/blog-posts?limit=6 → { count, total, items:[{title, link, date, thumb}] }   (limit 최대 BLOG_LIST_MAX)
         1시간 메모리 캐시 · RSS 실패 시 마지막 성공 결과, 그것도 없으면 빈 목록(200)
         제외 카테고리: 파일 맨 위 BLOG_EXCLUDE_CATEGORIES
+        누적 목록(2026-12-13): RSS는 최근 50개뿐이라, GitHub Actions(.github/workflows/blog-archive.yml)가 3시간마다
+          blog-archive 가지의 blog_archive.json 에 쌓는다. 서버는 그 파일(BLOG_ARCHIVE_URL)을 1시간마다 읽어 RSS와 합친다.
+          누적 파일을 못 읽으면 마지막 성공본, 그것도 없으면 RSS만. 같은 글은 RSS 쪽 정보가 우선.
    ============================================================ */
 const BLOG_RSS_URL = 'https://rss.blog.naver.com/crydia.xml';
+// 누적 목록 주소. 끄려면 환경변수 BLOG_ARCHIVE_URL=off (시험 때는 로컬 주소를 넣는다)
+const BLOG_ARCHIVE_URL = (process.env.BLOG_ARCHIVE_URL || 'https://raw.githubusercontent.com/topbanker99-ai/jongno-labor/blog-archive/blog_archive.json').trim();
+const BLOG_LIST_MAX = 500;    // /api/blog-posts 한 번에 주는 최대 글 수 (화면은 16개씩 더 보기)
 const BLOG_CACHE_MS = 60 * 60 * 1000;
-let blogCache = { at: 0, items: [] };
+let blogCache = { at: 0, ttl: BLOG_CACHE_MS, items: [] };
+let blogRssLast = [];        // 마지막으로 성공한 RSS 목록
+let blogArchiveLast = [];    // 마지막으로 성공한 누적 목록
 let blogLoading = null;   // 동시에 여러 요청이 와도 RSS는 한 번만 가져옴
 let blogFailAt = 0;       // 실패 뒤 5분은 다시 가져오지 않음 (방문자가 매번 5초씩 기다리지 않게)
 
@@ -935,21 +943,67 @@ function parseBlogRss(xml) {
   return out;
 }
 
-async function loadBlogPosts() {
+async function loadBlogRss() {
   const r = await fx(BLOG_RSS_URL, { headers: { 'user-agent': 'Mozilla/5.0 (jongno-labor homepage)' } }, 5000);
   if (!r.ok) throw new Error(`RSS HTTP ${r.status}`);
   const xml = await r.text();
   if (xml.length > 3 * 1024 * 1024) throw new Error('RSS 크기 초과');
   const items = parseBlogRss(xml);
   if (!items.length) throw new Error('RSS 글 0건');
-  blogCache = { at: Date.now(), items };
+  return items;
+}
+
+// 누적 목록 읽기 — 남이 만든 파일로 보고 한 줄씩 다시 검사한다(주소·그림 주소 형식, 제목 길이, 제외 분류)
+async function loadBlogArchive() {
+  if (!/^https?:\/\//i.test(BLOG_ARCHIVE_URL)) return null;   // off 등 → 쓰지 않음
+  const r = await fx(BLOG_ARCHIVE_URL, { headers: { 'user-agent': 'jongno-labor homepage' } }, 5000);
+  if (!r.ok) throw new Error(`누적 목록 HTTP ${r.status}`);
+  const raw = await r.text();
+  if (raw.length > 5 * 1024 * 1024) throw new Error('누적 목록 크기 초과');
+  const j = JSON.parse(raw.replace(/^﻿/, ''));
+  if (!j || !Array.isArray(j.items)) throw new Error('누적 목록 형식 다름');
+  const out = [];
+  for (const p of j.items.slice(0, 10000)) {
+    if (!p || typeof p !== 'object') continue;
+    const logNo = String(p.logNo ?? '');
+    if (!/^\d{6,15}$/.test(logNo)) continue;
+    const category = blogText(p.category).slice(0, 50);
+    if (BLOG_EXCLUDE_CATEGORIES.includes(category)) continue;
+    const title = blogText(p.title).slice(0, 200);
+    if (!title) continue;
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(p.date || '')) ? p.date : '';
+    const thumb = /^https:\/\/[A-Za-z0-9.-]+\.(?:pstatic|naver)\.net\/[^"\s<>]+$/i.test(String(p.thumb || '')) ? p.thumb : '';
+    out.push({ title, link: `https://blog.naver.com/${BLOG_ID}/${logNo}`, date, thumb });
+  }
+  return out;
+}
+
+const blogLogNo = (p) => (p.link.match(/\/(\d+)$/) || [])[1] || '';
+// 최신순(날짜 내림차순, 같으면 글 번호 내림차순). 같은 글은 앞쪽 목록(RSS) 정보가 우선
+function mergeBlogLists(...lists) {
+  const seen = new Map();
+  for (const list of lists) for (const p of list) { const k = p.link; if (!seen.has(k)) seen.set(k, p); }
+  return [...seen.values()].sort((a, b) => (b.date || '').localeCompare(a.date || '')
+    || (blogLogNo(b).length - blogLogNo(a).length) || blogLogNo(b).localeCompare(blogLogNo(a)));
+}
+
+async function loadBlogPosts() {
+  const [rss, arc] = await Promise.allSettled([loadBlogRss(), loadBlogArchive()]);
+  if (rss.status === 'fulfilled') blogRssLast = rss.value;
+  else console.error('블로그 RSS 조회 실패:', rss.reason?.message);
+  if (arc.status === 'fulfilled') { if (arc.value) blogArchiveLast = arc.value; }
+  else console.error('블로그 누적 목록 조회 실패(마지막 성공본 사용):', arc.reason?.message);
+  const items = mergeBlogLists(blogRssLast, blogArchiveLast);
+  if (!items.length) throw new Error(rss.reason?.message || '블로그 글 0건');
+  // RSS가 실패했으면 5분 뒤 다시 시도(누적 목록만으로 보여 주는 중), 성공이면 1시간
+  blogCache = { at: Date.now(), ttl: rss.status === 'fulfilled' ? BLOG_CACHE_MS : 5 * 60 * 1000, items };
   return items;
 }
 
 app.get('/api/blog-posts', ipLimit('bp', 300), async (req, res) => {
-  const limit = Math.max(1, Math.min(parseInt(req.query.limit, 10) || 6, 50));   // 블로그 화면 '더 보기'용 최대 50 (RSS가 주는 만큼)
-  const send = (items, extra = {}) => res.json({ count: Math.min(limit, items.length), items: items.slice(0, limit), ...extra });
-  if (blogCache.items.length && Date.now() - blogCache.at < BLOG_CACHE_MS) return send(blogCache.items, { cached: true });
+  const limit = Math.max(1, Math.min(parseInt(req.query.limit, 10) || 6, BLOG_LIST_MAX));   // 블로그 화면 '더 보기'용 (누적 목록, 최대 BLOG_LIST_MAX)
+  const send = (items, extra = {}) => res.json({ count: Math.min(limit, items.length), total: items.length, items: items.slice(0, limit), ...extra });
+  if (blogCache.items.length && Date.now() - blogCache.at < blogCache.ttl) return send(blogCache.items, { cached: true });
   if (Date.now() - blogFailAt < 5 * 60 * 1000) return send(blogCache.items, { stale: true });
   try {
     if (!blogLoading) blogLoading = loadBlogPosts().finally(() => { blogLoading = null; });
@@ -967,7 +1021,7 @@ mountShorts(app, { fx, ipLimit });
 /* ============================================================
    5-3) 블로그 글 전문 — 홈페이지 안에서 읽기 (2026-11-23)
         GET /api/blog-post/:logNo → { logNo, title, date, link, html, tail:{disclaimer}, partial }
-        · blogId는 crydia 고정, logNo는 숫자만. RSS 목록(최근 50건, '사는 이야기' 제외)에 있는 글만 연다
+        · blogId는 crydia 고정, logNo는 숫자만. 블로그 목록(RSS 최근 50건 + 누적 목록, '사는 이야기' 제외)에 있는 글만 연다
         · 네이버 모바일 글 화면(m.blog.naver.com)을 읽어, 우리가 정한 태그(문단·소제목·그림·표·인용·링크)로만 새로 만든다
           (원문 HTML을 그대로 넘기지 않음 → 스크립트·iframe·이벤트 속성·스타일이 들어올 길이 없음)
         · 원본은 블로그: 응답에 X-Robots-Tag: noindex + Link rel=canonical(블로그 글 주소). robots.txt도 /api/ 수집 금지
@@ -980,7 +1034,7 @@ const blogPostLoading = new Map();   // logNo → Promise (같은 글을 동시�
 const blogPostFailAt = new Map();    // logNo → 실패 시각
 
 async function blogListForPost() {
-  if (blogCache.items.length && Date.now() - blogCache.at < BLOG_CACHE_MS) return blogCache.items;
+  if (blogCache.items.length && Date.now() - blogCache.at < blogCache.ttl) return blogCache.items;
   if (Date.now() - blogFailAt < 5 * 60 * 1000) return blogCache.items;
   try {
     if (!blogLoading) blogLoading = loadBlogPosts().finally(() => { blogLoading = null; });
