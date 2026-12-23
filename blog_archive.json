@@ -1,8 +1,16 @@
 {
  "source": "https://rss.blog.naver.com/crydia.xml",
- "updated": "2026-12-22T02:45:38.833Z",
- "count": 56,
+ "updated": "2026-12-23T01:29:39.618Z",
+ "count": 57,
  "items": [
+  {
+   "logNo": "224527425634",
+   "title": "여러 사업장에서 일하다 직업병이 생기면, 장해급여 평균임금은 어느 사업장 기준일까",
+   "link": "https://blog.naver.com/crydia/224527425634",
+   "date": "2026-12-23",
+   "thumb": "https://blogthumb.pstatic.net/MjAyNjEyMTZfMjIg/MDAxNzk3Mzg5MDk3NjQw.0Z6vtdMWxoEApeLrR2cgXKNsqvwjKISHnOy7iT_C6RQg.0qQNucT71aTGnDgrMuueCUsSwbvyAdo_gMtoJygufjUg.PNG/image.png?type=w3",
+   "category": "일 이야기"
+  },
   {
    "logNo": "224526018070",
    "title": "사업자등록도 했고 차량도 내 것인데 근로자일까: 근로자성 판단 기준과 대법원 판결",
