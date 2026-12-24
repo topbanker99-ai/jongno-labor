@@ -52,7 +52,6 @@
   const grid = document.getElementById('blogGrid'), more = document.getElementById('blogMore');
   if (grid) {
     const PAGE = 16, cards = [...grid.children];
-    cards.forEach(a => { if (/^https:/.test(a.getAttribute('href')) && a.dataset.no) { a.href = '/#blog/' + a.dataset.no; a.removeAttribute('target'); a.removeAttribute('rel'); } });   // 요약이 없는 글: 홈페이지 안 전문 화면
     let shown = 0;
     const show = (n) => {
       shown = Math.min(cards.length, Math.max(PAGE, n));
@@ -79,17 +78,15 @@
     }
   }
 
-  /* ---- 칼럼 화면: 전문 이어 읽기 (/api/blog-post) — 실패하거나 스크립트가 없으면 링크 그대로 블로그 원문 */
+  /* ---- 칼럼 화면: 전문 이어 읽기 (/api/blog-post) — 스크립트가 없으면 이 칸은 숨은 채로 있고, 실패하면 같은 단추가 “다시 시도”가 된다 */
   const btn = document.getElementById('kcMore');
   if (btn) {
     const box = document.getElementById('kcFull'), msg = document.getElementById('kcMsg'), no = btn.dataset.no;
     const label = (open) => { btn.textContent = open ? '전문 접기' : '전문 이어 읽기'; btn.setAttribute('aria-expanded', String(open)); };
-    btn.removeAttribute('target');
     label(false);
-    let busy = false, failed = false;
-    btn.addEventListener('click', (e) => {
-      if (failed || !isPlain(e)) return;   // 실패 뒤에는 보통 링크(블로그 원문)
-      e.preventDefault();
+    btn.parentElement.hidden = false;
+    let busy = false;
+    btn.addEventListener('click', () => {
       if (busy) return;
       if (box.firstChild) { box.hidden = !box.hidden; label(!box.hidden); return; }
       busy = true; msg.textContent = '전문을 불러오는 중입니다…';
@@ -102,7 +99,7 @@
           box.querySelectorAll('p').forEach(p => { if (note && p.textContent.trim() === note.textContent.trim()) p.remove(); });
           box.hidden = false; msg.textContent = ''; label(true);
         })
-        .catch(() => { failed = true; btn.target = '_blank'; btn.textContent = '블로그에서 전문 보기'; btn.removeAttribute('aria-expanded'); msg.textContent = '지금은 홈페이지에서 전문을 불러오지 못했습니다. 네이버 블로그에서 바로 보실 수 있습니다.'; })
+        .catch(() => { btn.textContent = '다시 시도'; msg.innerHTML = '지금은 전문을 불러오지 못했습니다. 몇 분 뒤에 다시 시도하시거나 전화로 문의해 주세요. <a href="tel:0269529297">02-6952-9297</a>'; })
         .finally(() => { busy = false; });
     });
   }

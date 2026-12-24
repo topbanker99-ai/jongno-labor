@@ -4,6 +4,7 @@
  *  · /column 이 하나뿐인 이슈·칼럼 목록이다(옛 #blog 는 이리로 보냄). 요약이 있는 글은 /column/글번호, 없는 글은 /#blog/글번호(전문 화면).
  *  · 글꼴·헤더·메뉴·꼬리말·1분 노동법 칸은 public/index.html 의 <style> 과 <!--[공용 …]--> 구간을 그대로 가져다 쓴다(고칠 곳은 index.html 한 곳).
  *  · 블로그 전문은 원본 HTML에 넣지 않는다(블로그와 같은 글이 두 주소에 생기지 않게). 누르면 public/column.js 가 /api/blog-post 로 불러온다.
+ *  · 네이버 블로그로 보내는 링크·문구는 두지 않는다(2026-12-24 대표 결정). 원고의 source_url 과 목록의 link 는 글번호를 맞추는 데만 쓰고 화면에 내보내지 않는다.
  *  · 검색·AI 로봇이 자바스크립트를 실행하지 않아도 내용을 읽을 수 있게, 서버가 완성된 HTML로 답한다.
  *  · 원고는 columns/글번호.json 한 편에 한 파일. 서버가 켜질 때 한 번 읽는다(새 원고 = 파일 추가 후 배포).
  *  · 공개 조건: publish:true + reviewed_on(감사 마친 날) + approved_on(대표 확인일) + 검사 통과. 하나라도 없으면 404.
@@ -81,7 +82,9 @@ const P = {
   head: menuOn(part('공용 머리')), foot: part('공용 꼬리'),
   shorts: part('공용 쇼츠'), shortsJs: part('공용 쇼츠코드'), menuJs: part('공용 메뉴코드'),
 };
-const CSS_VER = createHash('sha1').update(P.css).digest('hex').slice(0, 10);
+const ver = (s) => createHash('sha1').update(s).digest('hex').slice(0, 10);
+const CSS_VER = ver(P.css);
+const JS_VER = ver(readFileSync(new URL('./public/column.js', import.meta.url)));   // 정적 파일은 Cloudflare 가 4시간 보관하므로, 내용이 바뀌면 주소도 바뀌게 한다
 
 function page({ site, title, desc, path, type = 'website', extraHead = '', body, scripts = '', noindex }) {
   const url = path ? site + path : '';
@@ -111,7 +114,7 @@ ${P.head}
 ${body}
 </main>
 ${P.foot}
-<script src="/column.js"></script>
+<script src="/column.js?v=${JS_VER}"></script>
 ${scripts}${P.menuJs}
 </body>
 </html>
@@ -130,7 +133,7 @@ const noOf = (p) => (p.link.match(/\/(\d+)$/) || [])[1] || '';
 const img = (src, alt, lazy = true) => /^https:\/\//.test(src || '') ? `<img alt="${esc(alt)}"${lazy ? ' loading="lazy" decoding="async"' : ''} referrerpolicy="no-referrer" src="${esc(src)}">` : '';
 // 카드 그림과 같은 그림의 큰 판 (public/column.js bigThumb 와 같은 규칙. 없으면 그 스크립트가 카드 그림으로 되돌린다)
 const bigThumb = (u) => String(u || '').replace(/^https:\/\/blogthumb\.pstatic\.net\/(.+\?type=)w3$/, 'https://mblogthumb-phinf.pstatic.net/$1w800');
-const cardHref = (p, has) => has.has(noOf(p)) ? `href="/column/${noOf(p)}"` : `href="${esc(p.link)}" target="_blank" rel="noopener"`;   // 요약이 없는 글은 화면 스크립트가 홈페이지 안 전문 화면 주소로 바꾼다
+const cardHref = (p, has) => has.has(noOf(p)) ? `href="/column/${noOf(p)}"` : `href="/#blog/${noOf(p)}"`;   // 요약이 없는 글은 홈페이지 안 전문 화면
 
 const listCard = (p, has, hidden) => {
   const pic = img(p.thumb, p.title);
@@ -155,7 +158,6 @@ function articlePage(c, { site, items, others, has, noindex }) {
         datePublished: `${c.published}T00:00:00+09:00`, dateModified: `${c.updated}T00:00:00+09:00`,
         author: { '@type': 'Person', name: '김경동', jobTitle: '공인노무사', url: `${site}/`, worksFor: { '@id': `${site}/#office` } },
         publisher: { '@id': `${site}/#office` },
-        isBasedOn: c.source_url,
       },
       {
         '@type': 'LocalBusiness', '@id': `${site}/#office`, name: SITE_NAME, url: `${site}/`, telephone: '+82-2-6952-9297',
@@ -176,7 +178,7 @@ ${c.summary.split(/\n+/).filter(s => s.trim()).map(s => `<p>${esc(s.trim())}</p>
 </div>
 <h2>핵심 문답</h2>
 ${c.qa.map(x => `<div class="kc-qa"><h3>${esc(x.q)}</h3><p>${esc(x.a)}</p></div>`).join('\n')}
-<div class="kc-more"><a class="btn btn-ghost" id="kcMore" data-no="${c.logNo}" aria-controls="kcFull" href="${esc(c.source_url)}" target="_blank" rel="noopener">블로그에서 전문 보기</a>
+<div class="kc-more" hidden><button type="button" class="btn btn-ghost" id="kcMore" data-no="${c.logNo}" aria-controls="kcFull" aria-expanded="false">전문 이어 읽기</button>
 <p class="kc-msg" id="kcMsg" role="status"></p>
 <div class="bp-body" id="kcFull" hidden></div></div>
 <h2>근거</h2>
@@ -184,7 +186,6 @@ ${c.qa.map(x => `<div class="kc-qa"><h3>${esc(x.q)}</h3><p>${esc(x.a)}</p></div>
 ${c.basis.map(b => `<li>${esc(b)}</li>`).join('\n')}
 </ul>
 <p class="kc-dates">법령 확인 <time datetime="${c.law_checked_on}">${dot(c.law_checked_on)}</time> · 요약 게시 <time datetime="${c.published}">${dot(c.published)}</time>${c.updated !== c.published ? ` · 수정 <time datetime="${c.updated}">${dot(c.updated)}</time>` : ''}</p>
-<a class="kc-src" href="${esc(c.source_url)}" target="_blank" rel="noopener">네이버 블로그 원문 보기</a>
 <div class="kc-who"><b>김경동 공인노무사</b><br>${SITE_NAME}</div>
 <p class="bp-note">${esc(DISCLAIMER)}</p>
 <div class="bp-foot"><p>비슷한 일로 고민 중이시면 상담을 예약하세요.</p><div class="bp-acts"><a class="btn btn-primary" href="${NAVER_BOOK}" target="_blank" rel="noopener">네이버 예약</a><a class="btn btn-ghost" href="tel:0269529297">전화 예약 02-6952-9297</a><a class="btn btn-ghost" href="/#consult">AI 음성 상담 시작 <span class="ar">→</span></a></div></div>
@@ -204,7 +205,7 @@ ${items.length ? `<div class="bl-grid" id="blogGrid">
 ${items.map((p, i) => listCard(p, has, i >= PAGE)).join('\n')}
 </div>
 <div class="bl-more"><button type="button" class="btn btn-ghost bl-loadmore" id="blogMore" hidden>더 보기 <span class="n"></span></button></div>`
-    : '<div class="bp-fail"><p>지금은 목록을 불러오지 못했습니다.<br>네이버 블로그에서 바로 보실 수 있습니다.</p><a class="btn btn-ghost" href="https://blog.naver.com/crydia" target="_blank" rel="noopener">블로그에서 보기</a></div>'}
+    : '<div class="bp-fail"><p>지금은 목록을 불러오지 못했습니다.<br>몇 분 뒤에 다시 시도하시거나 전화로 문의해 주세요.</p><div class="bp-acts"><a class="btn btn-primary" href="/column">다시 시도</a><a class="btn btn-ghost" href="tel:0269529297">전화 02-6952-9297</a></div></div>'}
 </div></section>
 ${P.shorts}`;
   return page({ site, title: '인사노무 이슈와 칼럼', desc, path: '/column', extraHead: jsonLd({ '@context': 'https://schema.org', ...crumbLd(site) }) + '\n', body, scripts: P.shortsJs + '\n', noindex });

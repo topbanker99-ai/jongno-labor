@@ -377,12 +377,11 @@ a.hv-card{display:block;cursor:pointer;color:inherit}
 .bp-foot p{font-size:16px;color:var(--ink);margin-bottom:18px;word-break:keep-all}
 .bp-foot .bp-acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .bp-end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:26px}
-.bp-end .bp-src{font-size:12.5px;color:var(--ink-faint)}
-.bp-end .bp-src:hover{color:var(--gold-2)}
 .bp-loading{padding:60px 0;text-align:center;color:var(--ink-faint)}
 .bp-fail{padding:40px 0 10px;text-align:center}
 .bp-fail h1{font-family:var(--serif);font-size:clamp(22px,2.6vw,28px);color:var(--ink);line-height:1.45;margin-bottom:16px;word-break:keep-all}
 .bp-fail p{color:var(--ink-faint);margin-bottom:26px}
+.bp-fail .bp-acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 @media(max-width:620px){.bp-body table{min-width:0;font-size:13.5px}.bp-body th,.bp-body td{padding:8px 7px;min-width:4.6em}.bp-body{font-size:16px;line-height:1.9}.bp-body h3{font-size:19px}.bp-back{margin-bottom:16px}.bp-head{margin-bottom:26px}.bp-foot{padding:22px 16px}.bp-foot .bp-acts{flex-direction:column;align-items:stretch;gap:10px}.bp-foot p{font-size:15px}}
 
 .calc-shell{max-width:1080px;margin:0 auto;background:var(--glass);border:1px solid var(--card-brd);border-radius:18px;padding:10px;backdrop-filter:blur(10px)}
@@ -999,10 +998,10 @@ h1,h2,h3,h4,h5,h6,.sec-head p,.btn,button,label,.hv-label,.lc-title,.about-name,
 .kc-more{border-top:1px solid var(--line-soft);padding-top:28px;text-align:center}
 .kc-more .btn{min-width:240px}
 .kc-more .bp-body{margin-top:36px;text-align:left}
-.kc-more .kc-msg{margin-top:16px;font-size:14.5px;color:var(--ink-faint)}
+.kc-more .kc-msg{margin-top:16px;font-size:14.5px;color:var(--ink-faint);word-break:keep-all}
+.kc-msg a{color:var(--gold-2);white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
 .kc-basis{padding-left:1.2em;font-size:15.5px;line-height:1.9;word-break:keep-all;overflow-wrap:anywhere}
 .kc-dates{margin-top:12px;font-size:13.5px;color:var(--ink-faint)}
-.kc-src{display:inline-block;margin-top:20px;color:var(--gold-2);font-size:15.5px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .kc-who{margin-top:40px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
 .kc-who b{color:var(--ink);font-size:16.5px}
 .kc .bp-note{margin-top:16px}
@@ -2481,7 +2480,6 @@ window.__car = function(row){
 (function(){
   const heroBox = document.getElementById('heroBlog');
   const el = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
-  const okLink = (u) => /^https:\/\/blog\.naver\.com\//.test(u || '');
   const dot = (d) => String(d || '').replace(/-/g, '.');
   function thumb(box, src, alt){
     if (!/^https:\/\//.test(src || '')) { box.classList.add('noimg'); return; }
@@ -2497,15 +2495,13 @@ window.__car = function(row){
     box.appendChild(img);
   }
   const logNoOf = (u) => { const m = String(u || '').match(/^https:\/\/blog\.naver\.com\/crydia\/(\d{6,15})$/); return m ? m[1] : ''; };
-  const byNo = {};   // 글번호 → 목록 정보 (전문을 못 불러올 때 제목·원문 주소로 씀)
+  const byNo = {};   // 글번호 → 목록 정보 (전문을 못 불러올 때 제목으로 씀)
   function card(p){
     const a = el('a', 'hv-card');
     const no = logNoOf(p.link);
     const hasColumn = (window.__columns || []).includes(no);
-    if (no) {   // 요약이 있으면 칼럼 화면, 없으면 홈페이지 안에서 전문 보기 (#blog/글번호)
-      byNo[no] = p;
-      a.href = hasColumn ? '/column/' + no : '#blog/' + no;
-    } else { a.href = p.link; a.target = '_blank'; a.rel = 'noopener'; }
+    byNo[no] = p;
+    a.href = hasColumn ? '/column/' + no : '#blog/' + no;   // 요약이 있으면 칼럼 화면, 없으면 홈페이지 안에서 전문 보기
     const th = el('span', 'vthumb'); th.style.display = 'block';
     thumb(th, p.thumb, p.title);
     a.appendChild(th);
@@ -2521,7 +2517,7 @@ window.__car = function(row){
   if (heroBox) fetch('/api/blog-posts?limit=' + HERO_COUNT, { cache: 'no-store' })
     .then(r => r.ok ? r.json() : null)
     .then(j => {
-      const items = (j && Array.isArray(j.items) ? j.items : []).filter(p => p && p.title && okLink(p.link));
+      const items = (j && Array.isArray(j.items) ? j.items : []).filter(p => p && p.title && logNoOf(p.link));
       if (!items.length) return;
       heroBox.textContent = ''; items.forEach(p => heroBox.appendChild(card(p))); heroBox.hidden = false; window.__car(heroBox);
     })
@@ -2531,25 +2527,23 @@ window.__car = function(row){
   const box = document.getElementById('bpBox');
   const baseTitle = document.title;
   let curNo = null;
-  const blogUrl = (no) => 'https://blog.naver.com/crydia/' + no;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // 글 끝 꼬리: 면책 문구만 작게 남긴다(연락처·오시는 길은 홈페이지 아래쪽에 있고, 해시태그는 홈페이지에서 쓸모가 없음. 2026-11-23 대표 결정 "정리형")
   function tailHtml(t){
     return (t && t.disclaimer) ? `<p class="bp-note">${esc(t.disclaimer)}</p>` : '';
   }
-  // 글 끝: 상담 문의 칸(아래 '상담 안내' 칸과 같은 버튼) + 목록으로 + 작은 원문 표시 한 줄 (2026-11-23 대표 결정 "이슈·칼럼")
-  const footHtml = (link) => `<div class="bp-foot"><p>비슷한 일로 고민 중이시면 상담을 예약하세요.</p><div class="bp-acts">` +
+  // 글 끝: 상담 문의 칸(아래 '상담 안내' 칸과 같은 버튼) + 목록으로. 다른 곳으로 보내는 원문 링크는 두지 않음 (2026-12-24 대표 결정)
+  const footHtml = () => `<div class="bp-foot"><p>비슷한 일로 고민 중이시면 상담을 예약하세요.</p><div class="bp-acts">` +
     `<a class="btn btn-primary" href="https://map.naver.com/p/entry/place/2008178814?placePath=%2Fticket" target="_blank" rel="noopener">네이버 예약</a>` +
     `<a class="btn btn-ghost" href="tel:0269529297">전화 예약 02-6952-9297</a>` +
     `<a class="btn btn-ghost" href="#consult">AI 음성 상담 시작 <span class="ar">→</span></a></div></div>` +
-    `<div class="bp-end"><a class="bp-back" href="/column" data-bp-back style="margin:0">← 목록으로</a>` +
-    `<a class="bp-src" href="${esc(link)}" target="_blank" rel="noopener">원문: 네이버 블로그</a></div>`;
+    `<div class="bp-end"><a class="bp-back" href="/column" data-bp-back style="margin:0">← 목록으로</a></div>`;
   function fail(no, title){
     const p = byNo[no];
     const t = title || (p && p.title) || '';
-    const link = (p && p.link) || blogUrl(no);
-    box.innerHTML = `<div class="bp-fail">${t ? `<h1>${esc(t)}</h1>` : ''}<p>지금은 홈페이지에서 글을 불러오지 못했습니다.<br>네이버 블로그에서 바로 보실 수 있습니다.</p>` +
-      `<a class="btn btn-primary" href="${esc(link)}" target="_blank" rel="noopener">블로그에서 보기 <span class="ar">→</span></a></div>`;
+    box.innerHTML = `<div class="bp-fail">${t ? `<h1>${esc(t)}</h1>` : ''}<p>지금은 글을 불러오지 못했습니다.<br>몇 분 뒤에 다시 시도하시거나 전화로 문의해 주세요.</p>` +
+      `<div class="bp-acts"><button type="button" class="btn btn-primary">다시 시도</button><a class="btn btn-ghost" href="tel:0269529297">전화 02-6952-9297</a></div></div>`;
+    box.querySelector('button').onclick = () => openPost(no);
     if (t) document.title = t + ' | 공인노무사 김경동';
   }
   function openPost(no){
@@ -2568,7 +2562,7 @@ window.__car = function(row){
         box.innerHTML = `<span class="bp-hero bl-th${pic ? '' : ' noimg'}">${pic ? `<img alt="${esc(j.title)}" referrerpolicy="no-referrer" src="${esc(pic)}">` : ''}</span>` +
           `<div class="bp-head"><div class="bp-cat">ISSUE &amp; COLUMN</div><h1>${esc(j.title)}</h1>` +
           `<div class="bp-meta">${esc(String(j.date || '').replace(/-/g, '.'))} · 김경동 공인노무사</div></div>` +
-          `<div class="bp-body">${j.html}</div>` + tailHtml(j.tail) + footHtml(j.link || blogUrl(no));
+          `<div class="bp-body">${j.html}</div>` + tailHtml(j.tail) + footHtml();
         window.kimPost.clean(box.querySelector('.bp-body'), j.thumb);
         document.title = j.title + ' | 공인노무사 김경동';
       })

@@ -1026,7 +1026,7 @@ mountShorts(app, { fx, ipLimit });
         · 네이버 모바일 글 화면(m.blog.naver.com)을 읽어, 우리가 정한 태그(문단·소제목·그림·표·인용·링크)로만 새로 만든다
           (원문 HTML을 그대로 넘기지 않음 → 스크립트·iframe·이벤트 속성·스타일이 들어올 길이 없음)
         · 원본은 블로그: 응답에 X-Robots-Tag: noindex + Link rel=canonical(블로그 글 주소). robots.txt도 /api/ 수집 금지
-        · 1시간 캐시, 실패한 글은 5분 동안 다시 가져오지 않음. 실패하면 화면이 '블로그에서 보기'로 대신함
+        · 1시간 캐시, 실패한 글은 5분 동안 다시 가져오지 않음. 실패하면 화면이 '다시 시도'와 전화 안내로 대신함
    ============================================================ */
 const BLOG_ID = 'crydia';
 const BLOG_POST_CACHE_MS = 60 * 60 * 1000;
@@ -1153,7 +1153,7 @@ function bpBlocks(page) {
       blocks.push({ kind: 'map', place, text: '' });
       continue;
     }
-    // 동영상·파일·외부 삽입 등: 내용이 있으면 글자만, 없으면 '블로그에서 보기' 안내
+    // 동영상·파일·외부 삽입 등: 내용이 있으면 글자만, 없으면 표시되지 않는다는 안내
     const ls = bpLines(part).filter(l => l.text);
     if (ls.length) ls.forEach(l => blocks.push(l));
     else blocks.push({ kind: 'missing', text: '' });
@@ -1207,7 +1207,7 @@ function bpRender(blocks) {
     else if (b.kind === 'caption') html += `<p class="bp-cap">${bpEsc(b.text)}</p>`;
     else if (b.kind === 'oglink') html += `<a class="bp-og" href="${bpEsc(b.href)}" target="_blank" rel="noopener nofollow"><b>${bpEsc(b.title)}</b><span>${bpEsc(b.host)}</span></a>`;
     else if (b.kind === 'map') { /* 본문 중간의 지도는 생략 */ }
-    else if (b.kind === 'missing') { partial = true; html += '<p class="bp-missing">(이 부분은 블로그 원문에서 볼 수 있습니다)</p>'; }
+    else if (b.kind === 'missing') { partial = true; html += '<p class="bp-missing">(이 부분은 홈페이지에 표시되지 않습니다)</p>'; }
   }
   flush();
   return { html, partial };
