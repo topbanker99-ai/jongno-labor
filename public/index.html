@@ -981,10 +981,50 @@ body.no-scroll{overflow:hidden}
 }
 /* 한국어 낱말 단위 줄바꿈 — 제목·카드 제목·버튼·짧은 안내 글 공통 (2026-11-23, 아주 긴 영문·숫자는 overflow-wrap으로 끊음) */
 h1,h2,h3,h4,h5,h6,.sec-head p,.btn,button,label,.hv-label,.lc-title,.about-name,.ck-title,.ctitle,.csum,.pcard .pt,.pcard .psub,.scard .snm,.scard .srsn,.scard .samt,.bl-tt,.yt-tt,.cta p,.lcard p.desc,.info-row .irt .k,.co-choice b,.co-choice small,.co-gate-head p,.map-note,.sc-contact .scc-t{word-break:keep-all;overflow-wrap:break-word}
+/* [칼럼 주소 2026-12-24] /column 목록·칼럼 화면과 글 전문 화면이 같이 쓰는 모양 (columns.js 가 이 모양 전체를 가져다 씀) */
+.kc-tag{display:inline-block;margin:-3px 0 -3px 8px;padding:1px 8px;border:1px solid rgba(220,189,118,.5);border-radius:20px;font-size:11px;font-weight:600;line-height:1.6;color:var(--gold-3);background:rgba(220,189,118,.1);white-space:nowrap}
+.bl-card[hidden]{display:none}
+.sec-head h1{font-family:var(--serif);font-weight:700;font-size:clamp(28px,3.4vw,40px);color:var(--ink);line-height:1.32;letter-spacing:.01em}
+#blogPost.block{padding-top:36px}
+.bp-hero{border-radius:12px;overflow:hidden;border:1px solid var(--line-soft);margin-bottom:28px}
+.bp-wrap>.bp-back{margin-bottom:16px}
+.kc h2{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--gold-3);line-height:1.5;margin:46px 0 16px}
+.kc-sum{background:rgba(220,189,118,.07);border-radius:10px;padding:26px 28px}
+.kc .kc-sum h2{margin:0 0 12px}
+.kc-sum p{font-size:17px;line-height:1.9;color:var(--ink);word-break:keep-all}
+.kc-sum p+p{margin-top:14px}
+.kc-qa{padding:22px 0;border-top:1px solid var(--line-soft)}
+.kc-qa h3{font-size:18px;font-weight:700;line-height:1.55;color:var(--ink);margin-bottom:10px}
+.kc-qa p{font-size:16.5px;line-height:1.9;word-break:keep-all}
+.kc-more{border-top:1px solid var(--line-soft);padding-top:28px;text-align:center}
+.kc-more .btn{min-width:240px}
+.kc-more .bp-body{margin-top:36px;text-align:left}
+.kc-more .kc-msg{margin-top:16px;font-size:14.5px;color:var(--ink-faint)}
+.kc-basis{padding-left:1.2em;font-size:15.5px;line-height:1.9;word-break:keep-all;overflow-wrap:anywhere}
+.kc-dates{margin-top:12px;font-size:13.5px;color:var(--ink-faint)}
+.kc-src{display:inline-block;margin-top:20px;color:var(--gold-2);font-size:15.5px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.kc-who{margin-top:40px;padding-top:24px;border-top:1px solid var(--line);font-size:15px}
+.kc-who b{color:var(--ink);font-size:16.5px}
+.kc .bp-note{margin-top:16px}
+.kc .bl-grid{grid-template-columns:repeat(2,1fr);margin-top:0}
+@media(max-width:640px){.sec-head h1{font-size:clamp(24px,6.4vw,30px)}#blogPost.block{padding-top:18px}.bp-hero{margin-bottom:20px}.kc-tag{margin-left:6px;padding:0 6px;font-size:10.5px}.kc h2{font-size:20px;margin-top:38px}.kc-sum{padding:22px 20px}.kc-sum p,.kc-qa p{font-size:16px;line-height:1.85}.kc-qa h3{font-size:17px}.kc-more .btn{width:100%}}
 </style>
+<!--SSR:COLUMN-NOS-->
+<script>
+/* [칼럼 주소] 이슈·칼럼 목록은 /column 한 곳. 옛 주소 #blog 와, 요약이 있는 글의 옛 주소 #blog/글번호 를 새 주소로 보낸다.
+   window.__columns(요약이 있는 글번호)는 서버(columns.js)가 바로 위 자리에 넣는다 */
+window.__toColumn = function(hash){
+  var h = String(hash || '').replace('#', ''), m = h.match(/^blog\/(\d{6,15})$/);
+  var to = (h === 'blog' || h === 'column') ? '/column' : (m && (window.__columns || []).indexOf(m[1]) >= 0) ? '/column/' + m[1] : '';
+  if (to) location.replace(to);
+  return !!to;
+};
+window.__toColumn(location.hash);
+</script>
 </head>
 <body>
 
+<!--[공용 머리] 여기부터 [/공용 머리]까지 /column 화면에도 그대로 쓰임(columns.js)-->
 <div class="topbar">상담문의 <b>02-6952-9297</b><span class="tb-extra"> · AI 사전진단·상담은 <b>참고용</b>이며 노무 자문을 대체하지 않습니다</span></div>
 
 <!-- 헤더 -->
@@ -1002,7 +1042,7 @@ h1,h2,h3,h4,h5,h6,.sec-head p,.btn,button,label,.hv-label,.lc-title,.about-name,
       <a href="#subsidy">지원금진단</a>
       <a href="#ai">AI 상담</a>
       <a href="#cases">주요업무</a>
-      <a href="#blog">이슈·칼럼</a>
+      <a href="/column">이슈·칼럼</a>
       <a href="#shorts" data-shorts-label="short" title="김노무사의 1분 노동법">1분 노동법</a>
       <a href="#location">오시는 길</a>
     </nav>
@@ -1025,7 +1065,7 @@ h1,h2,h3,h4,h5,h6,.sec-head p,.btn,button,label,.hv-label,.lc-title,.about-name,
   <a href="#subsidy">지원금진단</a>
   <a href="#ai">AI 상담</a>
   <a href="#cases">주요업무</a>
-  <a href="#blog">이슈·칼럼</a>
+  <a href="/column">이슈·칼럼</a>
   <a href="#shorts" data-shorts-label>김노무사의 1분 노동법</a>
   <a href="#location">오시는 길</a>
   <div class="mnav-foot">
@@ -1033,6 +1073,8 @@ h1,h2,h3,h4,h5,h6,.sec-head p,.btn,button,label,.hv-label,.lc-title,.about-name,
     <a href="#consult" class="btn btn-primary mnav-cta">AI 음성 상담 시작</a>
   </div>
 </nav>
+
+<!--[/공용 머리]-->
 
 <!-- 히어로 -->
 <section class="hero" id="top" data-view="home">
@@ -1053,8 +1095,8 @@ h1,h2,h3,h4,h5,h6,.sec-head p,.btn,button,label,.hv-label,.lc-title,.about-name,
   <!-- 히어로 하단 블로그 띠 (네이버 블로그 최신 글 8개, /api/blog-posts — PC는 4개씩 ‹ › 단추로, 휴대폰은 옆으로 넘김. 2026-12-01) -->
   <div class="hero-videos">
     <div class="wrap">
-      <div class="hv-label car-head"><span class="hv-rule"></span>최신 이슈·칼럼<a class="hv-more" href="#blog">더 보기 →</a><span class="car-nav" data-car-for="heroBlog" hidden><button type="button" class="car-btn" data-dir="-1" aria-label="이전 이슈·칼럼 보기" aria-controls="heroBlog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="car-btn" data-dir="1" aria-label="다음 이슈·칼럼 보기" aria-controls="heroBlog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span></div>
-      <div class="vstrip car" id="heroBlog" hidden></div>
+      <div class="hv-label car-head"><span class="hv-rule"></span>최신 이슈·칼럼<a class="hv-more" href="/column">더 보기 →</a><span class="car-nav" data-car-for="heroBlog" hidden><button type="button" class="car-btn" data-dir="-1" aria-label="이전 이슈·칼럼 보기" aria-controls="heroBlog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="car-btn" data-dir="1" aria-label="다음 이슈·칼럼 보기" aria-controls="heroBlog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span></div>
+      <div class="vstrip car" id="heroBlog" hidden><!--SSR:HERO-COLUMNS--></div>
     </div>
   </div>
 </section>
@@ -1351,21 +1393,9 @@ h1,h2,h3,h4,h5,h6,.sec-head p,.btn,button,label,.hv-label,.lc-title,.about-name,
 
 <!-- CTA -->
 
-<!-- 블로그 (네이버 블로그 최신 글 16개, /api/blog-posts) -->
-<section class="block" id="blog" data-view="blog">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow center-eyebrow center">ISSUE &amp; COLUMN</span>
-      <h2>인사노무 이슈와 칼럼</h2>
-      <p>김경동 공인노무사가 쓴 노동 이슈 해설과 실무 칼럼입니다.</p>
-    </div>
-    <div class="bl-grid" id="blogGrid" hidden></div>
-    <div class="bl-more"><button type="button" class="btn btn-ghost bl-loadmore" id="blogMore" hidden>더 보기 <span class="n"></span></button></div>
-  </div>
-</section>
-
-<!-- [2026-12-01] 1분 노동법 (/api/shorts — 재생목록 "1분 노동법"). 이슈·칼럼 화면에서는 블로그 목록 바로 밑, #shorts 메뉴로는 이 칸만 -->
-<section class="block sh-empty" id="shorts" data-view="blog shorts">
+<!-- [2026-12-01] 1분 노동법 (/api/shorts — 재생목록 "1분 노동법"). 이슈·칼럼 목록(/column) 바로 밑에도 같은 칸을 씀 -->
+<!--[공용 쇼츠]-->
+<section class="block sh-empty" id="shorts" data-view="shorts">
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow center-eyebrow center">ONE-MINUTE LABOR LAW</span>
@@ -1376,12 +1406,13 @@ h1,h2,h3,h4,h5,h6,.sec-head p,.btn,button,label,.hv-label,.lc-title,.about-name,
     <p class="sh-none">영상을 준비하고 있습니다.</p>
   </div>
 </section>
+<!--[/공용 쇼츠]-->
 
 <!-- 블로그 글 전문 (#blog/글번호, /api/blog-post/글번호 — 원본은 네이버 블로그) -->
 <section class="block" id="blogPost" data-view="blogpost">
   <div class="wrap">
     <article class="bp-wrap">
-      <a class="bp-back" id="bpBack" href="#blog">← 목록으로</a>
+      <a class="bp-back" href="/column" data-bp-back>← 목록으로</a>
       <div id="bpBox" aria-live="polite"></div>
     </article>
   </div>
@@ -1422,6 +1453,7 @@ h1,h2,h3,h4,h5,h6,.sec-head p,.btn,button,label,.hv-label,.lc-title,.about-name,
   </div>
 </section>
 
+<!--[공용 꼬리]-->
 <!-- 푸터 -->
 <nav class="quicknav" aria-label="섹션 바로가기">
   <div class="wrap">
@@ -1432,7 +1464,7 @@ h1,h2,h3,h4,h5,h6,.sec-head p,.btn,button,label,.hv-label,.lc-title,.about-name,
       <a href="#subsidy"><span class="tx">지원금진단</span></a>
       <a href="#ai"><span class="tx">AI 상담</span></a>
       <a href="#cases"><span class="tx">주요업무</span></a>
-      <a href="#blog"><span class="tx">이슈·칼럼</span></a>
+      <a href="/column"><span class="tx">이슈·칼럼</span></a>
       <a href="#shorts"><span class="tx" data-shorts-label>김노무사의 1분 노동법</span></a>
       <a href="#location"><span class="tx">오시는 길</span></a>
       <a href="#top" class="back"><span class="tx">맨 위로 ↑</span></a>
@@ -1460,6 +1492,8 @@ h1,h2,h3,h4,h5,h6,.sec-head p,.btn,button,label,.hv-label,.lc-title,.about-name,
   <svg class="fico" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>
   <span>네이버 예약</span>
 </a>
+
+<!--[/공용 꼬리]-->
 
 <!-- AI 노무상담 오버레이 (플로팅 버튼은 제거, #consult 직링크로만 열림) -->
 
@@ -1533,6 +1567,7 @@ h1,h2,h3,h4,h5,h6,.sec-head p,.btn,button,label,.hv-label,.lc-title,.about-name,
   </div>
 </div>
 
+<script src="/column.js"></script>
 <script>
 
 /* ============================================================
@@ -2298,9 +2333,8 @@ window.addEventListener('load',()=>{
 /* ===== 탭(SPA) 라우터: 상단 메뉴별 화면 전환 ===== */
 (function(){
   document.body.classList.add('spa');
-  const VIEWS = ['home','about','calc','subsidy','ai','cases','contact','blog','blogpost','shorts'];   // 2026-12-01 1분 노동법(shorts) 추가
-  const BLOG_POST_RE = /^blog\/(\d{6,15})$/;   // 블로그 글 전문 화면 (#blog/글번호)
-  let restoreY = null, prevKey = '';            // 글 → 목록으로 돌아올 때 보던 위치로
+  const VIEWS = ['home','about','calc','subsidy','ai','cases','contact','blogpost','shorts'];   // 2026-12-01 1분 노동법(shorts) 추가
+  const BLOG_POST_RE = /^blog\/(\d{6,15})$/;   // 블로그 글 전문 화면 (#blog/글번호, 요약이 없는 글만. 요약이 있으면 /column/글번호)
   const HASH2VIEW = { '':'home', top:'home', about:'about', practice:'cases', calc:'calc',
                       videos:'home', location:'home',
                       subsidy:'subsidy', ai:'ai', cases:'cases', contact:'contact', results:'home', blog:'blog', column:'blog', youtube:'shorts', shorts:'shorts' };   // 2026-12-01 옛 #youtube도 1분 노동법 화면으로
@@ -2314,7 +2348,6 @@ window.addEventListener('load',()=>{
 
   // 화면 위치 맞추기: 맨 위(0) 또는 SCROLL_TO 칸의 윗부분(상단 메뉴 높이만큼 띄움)
   function scrollForKey(key){
-    if (key === 'blog' && restoreY !== null){ window.scrollTo({ top: restoreY, behavior: INSTANT }); return; }
     const id = SCROLL_TO[key];
     const el = id && document.getElementById(id);
     if (!el){ window.scrollTo({ top: 0, behavior: INSTANT }); return; }
@@ -2339,7 +2372,7 @@ window.addEventListener('load',()=>{
     // 메뉴 활성 표시: 상단 메뉴와 모바일 메뉴 모두 (M4). 홈에서는 아무 메뉴도 켜지 않음 (M1)
     document.querySelectorAll('.menu a, .mnav > a').forEach(a => {
       const k = (a.getAttribute('href')||'').slice(1);
-      const mv = view === 'blogpost' ? 'blog' : view;   // 글 전문 화면에서는 '블로그' 메뉴를 켬
+      const mv = view === 'blogpost' ? 'blog' : view;   // 글 전문 화면에서는 '이슈·칼럼'(/column) 메뉴를 켬
       const on = SCROLL_TO[k] ? k === key : (!SCROLL_TO[key] && mv !== 'home' && HASH2VIEW[k] === mv);
       a.classList.toggle('on', on);
     });
@@ -2360,6 +2393,7 @@ window.addEventListener('load',()=>{
   // 홈 주소는 해시 없이 "/"(쿼리는 유지). 옛 #top 주소로 들어오면 기록을 늘리지 않고 주소만 정리 (2026-11-23 대표 결정)
   const homeUrl = () => location.pathname + location.search;
   function route(){
+    if (window.__toColumn(location.hash)) return;      // 이슈·칼럼 목록, 요약이 있는 글 → /column (2026-12-24)
     if (location.hash === '#top' || location.hash === '#') history.replaceState(history.state, '', homeUrl());
     const h = location.hash.replace('#','');
     const wasFirst = first; first = false;
@@ -2373,8 +2407,6 @@ window.addEventListener('load',()=>{
     CO_STATE.lastHash = h ? '#' + h : '';
     const bpm = h.match(BLOG_POST_RE);
     const view = bpm ? 'blogpost' : (HASH2VIEW[h] || 'home');
-    restoreY = (view === 'blog' && BLOG_POST_RE.test(prevKey) && typeof window.__blogListY === 'number') ? window.__blogListY : null;
-    prevKey = h;
     if (window.__blogPostRoute) window.__blogPostRoute(bpm ? bpm[1] : null);
     if (CO_STATE.keepView){                            // 상담 창 ✕로 한 칸 뒤로 온 경우: 화면·스크롤 그대로 (L1)
       CO_STATE.keepView = false;
@@ -2402,7 +2434,7 @@ window.addEventListener('load',()=>{
     const same = k === cur || ((k === 'top' || k === '') && (cur === '' || cur === 'top'));
     if (!same || (HASH2VIEW[k] || 'home') !== curView) return;   // 화면이 바뀌는 경우는 hashchange가 처리
     e.preventDefault();
-    userMoved = false; settleId++; restoreY = null; scrollForKey(k);
+    userMoved = false; settleId++; scrollForKey(k);
   });
   // 로고 클릭 → 홈("/", 해시 없음). 다른 화면이면 기록을 한 칸 쌓고(뒤로가기로 돌아갈 수 있게), 이미 홈이면 맨 위로만
   const brand = document.querySelector('.brand, header a[href="#top"]');
@@ -2410,7 +2442,7 @@ window.addEventListener('load',()=>{
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     if (location.hash && location.hash !== '#'){ history.pushState(null, '', homeUrl()); route(); }
-    else { userMoved = false; settleId++; restoreY = null; scrollForKey(''); }
+    else { userMoved = false; settleId++; scrollForKey(''); }
   });
   route();
 })();
@@ -2445,11 +2477,9 @@ window.__car = function(row){
   sync();
 };
 
-/* ===== 블로그 최신 글: 히어로 띠 8개(넘기기) + 블로그 섹션 16개 (실패하면 '블로그에서 보기' 링크만 남김) ===== */
+/* ===== 블로그 최신 글: 히어로 띠 8개(넘기기) + 요약이 없는 글의 전문 화면. 전체 목록은 /column (columns.js) ===== */
 (function(){
   const heroBox = document.getElementById('heroBlog');
-  const gridBox = document.getElementById('blogGrid');
-  if (!heroBox && !gridBox) return;
   const el = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
   const okLink = (u) => /^https:\/\/blog\.naver\.com\//.test(u || '');
   const dot = (d) => String(d || '').replace(/-/g, '.');
@@ -2468,62 +2498,40 @@ window.__car = function(row){
   }
   const logNoOf = (u) => { const m = String(u || '').match(/^https:\/\/blog\.naver\.com\/crydia\/(\d{6,15})$/); return m ? m[1] : ''; };
   const byNo = {};   // 글번호 → 목록 정보 (전문을 못 불러올 때 제목·원문 주소로 씀)
-  function card(p, kind){
-    const a = el('a', kind === 'hero' ? 'hv-card' : 'bl-card');
+  function card(p){
+    const a = el('a', 'hv-card');
     const no = logNoOf(p.link);
-    if (no) {   // 홈페이지 안에서 전문 보기 (#blog/글번호)
+    const hasColumn = (window.__columns || []).includes(no);
+    if (no) {   // 요약이 있으면 칼럼 화면, 없으면 홈페이지 안에서 전문 보기 (#blog/글번호)
       byNo[no] = p;
-      a.href = '#blog/' + no;
-      a.addEventListener('click', () => { window.__blogListY = kind === 'hero' ? null : window.scrollY; cameFromList = true; });
+      a.href = hasColumn ? '/column/' + no : '#blog/' + no;
     } else { a.href = p.link; a.target = '_blank'; a.rel = 'noopener'; }
-    const th = el('span', kind === 'hero' ? 'vthumb' : 'bl-th');
-    if (kind === 'hero') th.style.display = 'block';
+    const th = el('span', 'vthumb'); th.style.display = 'block';
     thumb(th, p.thumb, p.title);
     a.appendChild(th);
-    const body = el('span', kind === 'hero' ? 'vmeta' : 'bl-body');
-    if (kind === 'hero') body.style.display = 'block';
-    const t = el('span', kind === 'hero' ? 't' : 'bl-tt'); t.textContent = p.title;
-    const d = el('span', kind === 'hero' ? 'd' : 'bl-dt'); d.textContent = dot(p.date);
+    const body = el('span', 'vmeta'); body.style.display = 'block';
+    const t = el('span', 't'); t.textContent = p.title;
+    const d = el('span', 'd'); d.textContent = dot(p.date);
+    if (hasColumn) { const g = el('span', 'kc-tag'); g.textContent = '핵심 문답'; d.appendChild(g); }
     body.appendChild(t); body.appendChild(d); a.appendChild(body);
     return a;
   }
-  // ---- 목록: 처음 16개, '더 보기'로 16개씩 (RSS + 누적 목록, 서버 상한 500 — 2026-12-13)
-  const PAGE = 16;
-  const HERO_COUNT = 8;   // 첫 화면 띠 글 수 (2026-12-01 4→8, 같은 목록에서 앞 8개 — API를 따로 부르지 않음)
-  const moreBtn = document.getElementById('blogMore');
-  let all = [], shown = 0, cameFromList = false;
-  function showMore(){
-    all.slice(shown, shown + PAGE).forEach(p => gridBox.appendChild(card(p, 'grid')));
-    shown = Math.min(all.length, shown + PAGE);
-    if (moreBtn) { moreBtn.hidden = shown >= all.length; moreBtn.querySelector('.n').textContent = `(${shown} / ${all.length})`; }
-  }
-  if (moreBtn) moreBtn.addEventListener('click', showMore);
-  fetch('/api/blog-posts?limit=500', { cache: 'no-store' })
+  const HERO_COUNT = 8;   // 첫 화면 띠 글 수 (2026-12-01 4→8. columns.js 의 HERO_COUNT 와 같게)
+  if (heroBox && heroBox.children.length) window.__car(heroBox);   // 서버가 넣어 둔 카드(columns.js) — 목록을 못 받아도 넘기기는 되게
+  if (heroBox) fetch('/api/blog-posts?limit=' + HERO_COUNT, { cache: 'no-store' })
     .then(r => r.ok ? r.json() : null)
     .then(j => {
       const items = (j && Array.isArray(j.items) ? j.items : []).filter(p => p && p.title && okLink(p.link));
       if (!items.length) return;
-      if (heroBox) { items.slice(0, HERO_COUNT).forEach(p => heroBox.appendChild(card(p, 'hero'))); heroBox.hidden = false; window.__car(heroBox); }
-      if (gridBox) { all = items; showMore(); gridBox.hidden = false; }
+      heroBox.textContent = ''; items.forEach(p => heroBox.appendChild(card(p))); heroBox.hidden = false; window.__car(heroBox);
     })
     .catch(() => {});
 
   // ---- 글 전문 화면
   const box = document.getElementById('bpBox');
-  const back = document.getElementById('bpBack');
   const baseTitle = document.title;
   let curNo = null;
   const blogUrl = (no) => 'https://blog.naver.com/crydia/' + no;
-  // 서버가 정리한 HTML이지만, 한 번 더: 허용하지 않은 태그·이벤트 속성·자바스크립트 주소를 지움
-  const ALLOW = /^(P|BR|STRONG|EM|U|S|A|H3|HR|UL|OL|LI|BLOCKQUOTE|DIV|TABLE|TBODY|TR|TH|TD|FIGURE|IMG|B|SPAN)$/;
-  function clean(root){
-    root.querySelectorAll('*').forEach(n => {
-      if (!ALLOW.test(n.tagName)) { n.remove(); return; }
-      [...n.attributes].forEach(at => { if (/^on/i.test(at.name) || /^\s*javascript:/i.test(at.value) || at.name === 'style') n.removeAttribute(at.name); });
-      if (n.tagName === 'IMG') { if (!/^https:\/\/[a-z0-9.-]+\.pstatic\.net\//i.test(n.getAttribute('src') || '')) n.remove(); else n.setAttribute('referrerpolicy', 'no-referrer'); }
-      if (n.tagName === 'A') { n.target = '_blank'; n.rel = 'noopener nofollow'; }
-    });
-  }
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // 글 끝 꼬리: 면책 문구만 작게 남긴다(연락처·오시는 길은 홈페이지 아래쪽에 있고, 해시태그는 홈페이지에서 쓸모가 없음. 2026-11-23 대표 결정 "정리형")
   function tailHtml(t){
@@ -2534,7 +2542,7 @@ window.__car = function(row){
     `<a class="btn btn-primary" href="https://map.naver.com/p/entry/place/2008178814?placePath=%2Fticket" target="_blank" rel="noopener">네이버 예약</a>` +
     `<a class="btn btn-ghost" href="tel:0269529297">전화 예약 02-6952-9297</a>` +
     `<a class="btn btn-ghost" href="#consult">AI 음성 상담 시작 <span class="ar">→</span></a></div></div>` +
-    `<div class="bp-end"><a class="bp-back" href="#blog" data-bp-back style="margin:0">← 목록으로</a>` +
+    `<div class="bp-end"><a class="bp-back" href="/column" data-bp-back style="margin:0">← 목록으로</a>` +
     `<a class="bp-src" href="${esc(link)}" target="_blank" rel="noopener">원문: 네이버 블로그</a></div>`;
   function fail(no, title){
     const p = byNo[no];
@@ -2553,13 +2561,15 @@ window.__car = function(row){
       .then(({ ok, j }) => {
         if (curNo !== no) return;                 // 그 사이 다른 글로 옮긴 경우
         if (!ok || !j || !j.html) {
-          if (j && j.code === 'not_listed') { box.innerHTML = `<div class="bp-fail"><p>홈페이지에서 볼 수 없는 글입니다.</p><a class="btn btn-ghost" href="#blog" data-bp-back>← 목록으로</a></div>`; return; }
+          if (j && j.code === 'not_listed') { box.innerHTML = `<div class="bp-fail"><p>홈페이지에서 볼 수 없는 글입니다.</p><a class="btn btn-ghost" href="/column" data-bp-back>← 목록으로</a></div>`; return; }
           return fail(no, j && j.title);
         }
-        box.innerHTML = `<div class="bp-head"><div class="bp-cat">ISSUE &amp; COLUMN</div><h1>${esc(j.title)}</h1>` +
+        const pic = window.kimPost.bigThumb(j.thumb);   // 카드와 같은 그림 (칼럼 화면 columns.js articlePage 와 같은 머리 모양)
+        box.innerHTML = `<span class="bp-hero bl-th${pic ? '' : ' noimg'}">${pic ? `<img alt="${esc(j.title)}" referrerpolicy="no-referrer" src="${esc(pic)}">` : ''}</span>` +
+          `<div class="bp-head"><div class="bp-cat">ISSUE &amp; COLUMN</div><h1>${esc(j.title)}</h1>` +
           `<div class="bp-meta">${esc(String(j.date || '').replace(/-/g, '.'))} · 김경동 공인노무사</div></div>` +
           `<div class="bp-body">${j.html}</div>` + tailHtml(j.tail) + footHtml(j.link || blogUrl(no));
-        clean(box.querySelector('.bp-body'));
+        window.kimPost.clean(box.querySelector('.bp-body'), j.thumb);
         document.title = j.title + ' | 공인노무사 김경동';
       })
       .catch(() => { if (curNo === no) fail(no); });
@@ -2569,17 +2579,12 @@ window.__car = function(row){
     if (no) { if (no !== curNo || !box.firstChild) openPost(no); }
     else if (curNo) { curNo = null; document.title = baseTitle; }
   };
-  // '← 목록으로': 목록에서 들어왔으면 브라우저 뒤로가기와 같게(기록이 쌓이지 않게), 주소로 바로 들어왔으면 목록으로
-  document.addEventListener('click', (e) => {
-    const a = e.target.closest && e.target.closest('#bpBack, [data-bp-back]');
-    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
-    if (cameFromList && history.length > 1) { e.preventDefault(); cameFromList = false; history.back(); }
-  });
   // 주소로 바로 들어온 경우 (#blog/글번호) — 라우터가 이 코드보다 먼저 돌았으므로 여기서 엶
   const first = location.hash.replace('#', '').match(/^blog\/(\d{6,15})$/);
   if (first) openPost(first[1]);
 })();
 </script>
+<!--[공용 쇼츠코드]-->
 <script>
 /* ===== [2026-12-01] 1분 노동법 칸 (/api/shorts) =====
    · 처음에는 그림만 보여 주고, 누를 때 그 자리에 플레이어(youtube-nocookie.com, 유튜브 IFrame API)를 넣어 재생 → 처음 열 때 가볍게
@@ -2762,6 +2767,7 @@ window.__car = function(row){
     .catch(() => {});
 })();
 </script>
+<!--[/공용 쇼츠코드]-->
 <script>(function(){var v=document.querySelector('.hero-motion');if(!v)return;var on=function(){v.classList.add('on')};if(v.readyState>=2){on()}else{v.addEventListener('loadeddata',on,{once:true});setTimeout(on,4000);}})();</script>
 <script src="/subsidy-data.js"></script>
 <script>
@@ -2907,6 +2913,7 @@ window.__car = function(row){
   }
 })();
 </script>
+<!--[공용 메뉴코드]-->
 <script>
 /* 모바일 햄버거 메뉴 */
 (function(){
@@ -2960,5 +2967,6 @@ window.__car = function(row){
   })();
 
 </script>
+<!--[/공용 메뉴코드]-->
 </body>
 </html>

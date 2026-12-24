@@ -33,6 +33,7 @@ import express from 'express';
 import cors from 'cors';
 import fetch from 'node-fetch';
 import nodemailer from 'nodemailer';
+import { mountColumns } from './columns.js';   // 칼럼 고유 주소 (/column, /column/글번호), 첫 화면 원본 HTML의 최신 칼럼, sitemap.xml
 import { mountShorts } from './shorts.js';   // 2026-12-01 "김노무사의 1분 노동법" 칸 (/api/shorts, 유튜브 재생목록 RSS)
 
 // [블로그 최신 글] 홈페이지에서 빼고 싶은 네이버 블로그 카테고리 이름 (RSS의 category 값과 똑같이 적기)
@@ -250,15 +251,8 @@ app.get('/robots.txt', (req, res) => {
   res.type('text/plain; charset=utf-8').set('Cache-Control', 'public, max-age=3600');
   res.send(fromProxy(req) ? ROBOTS_OPEN : ROBOTS_CLOSED);
 });
-const SITEMAP_LASTMOD = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);   // 서버 배포일(한국 시간)
-app.get('/sitemap.xml', (req, res) => {
-  res.type('application/xml; charset=utf-8').set('Cache-Control', 'public, max-age=3600');
-  res.send(`<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>${SITE_URL}/</loc><lastmod>${SITEMAP_LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
-</urlset>
-`);
-});
+// sitemap.xml · 첫 화면 · /column — columns.js. 첫 화면을 직접 만들어 보내야 하므로 아래 정적 파일보다 먼저 둔다
+mountColumns(app, { site: SITE_URL, getBlogItems: blogItemsQuick });
 
 app.use(express.static('public', { dotfiles: 'ignore' }));   // 프론트(public/index.html) 서빙
 
@@ -1000,6 +994,13 @@ async function loadBlogPosts() {
   return items;
 }
 
+// 화면을 만들 때 쓰는 목록: 갖고 있으면 바로 주고(오래됐으면 뒤에서 새로 받음), 없으면 최대 1.5초만 기다린다
+async function blogItemsQuick() {
+  const loading = blogListForPost();
+  if (blogCache.items.length) return blogCache.items;
+  return Promise.race([loading, new Promise(r => setTimeout(r, 1500, []))]);
+}
+
 app.get('/api/blog-posts', ipLimit('bp', 300), async (req, res) => {
   const limit = Math.max(1, Math.min(parseInt(req.query.limit, 10) || 6, BLOG_LIST_MAX));   // 블로그 화면 '더 보기'용 (누적 목록, 최대 BLOG_LIST_MAX)
   const send = (items, extra = {}) => res.json({ count: Math.min(limit, items.length), total: items.length, items: items.slice(0, limit), ...extra });
@@ -1164,6 +1165,7 @@ function bpBlocks(page) {
 const BP_TAIL = {
   tags: /^(#[^\s#]+\s*)+$/,
   disclaimer: /^※\s*이 글은 일반적인 정보 제공/,
+  site: /^https?:\/\/(www\.)?kimlabor\.kr\/?$/i,   // 글 끝에 붙인 우리 홈페이지 링크 칸 (2026-12-24)
   contact: /^(노무법인\s*종로(\s*강남지사)?|공인노무사\s*김경동|상담\s*및\s*문의|0\d{1,2}-\d{3,4}-\d{4}|[\w.+-]+@jnhrm\.co\.kr)$/,
 };
 function bpSplitTail(blocks) {
@@ -1173,6 +1175,7 @@ function bpSplitTail(blocks) {
     const b = blocks[i - 1];
     if (b.kind === 'map') { if (b.place) tail.place = b.place; i--; continue; }
     if (b.kind === 'hr' || (b.kind === 'line' && !b.text)) { i--; continue; }
+    if (b.kind === 'oglink' && BP_TAIL.site.test(b.href)) { i--; continue; }
     if (b.kind !== 'line') break;
     if (BP_TAIL.tags.test(b.text)) { tail.tags.unshift(...b.text.match(/#[^\s#]+/g)); i--; continue; }
     if (BP_TAIL.disclaimer.test(b.text)) { tail.disclaimer = b.text; i--; continue; }
@@ -1221,7 +1224,7 @@ async function loadBlogPost(logNo, item) {
   const { body, tail } = bpSplitTail(bpBlocks(page));
   const { html, partial } = bpRender(body);
   if (bpPlain(html).length < 50) throw new Error('본문이 너무 짧음(화면 구조 변경 의심)');
-  const data = { logNo, title: item.title, date: item.date, link: item.link, category: cat, html, tail: { disclaimer: tail.disclaimer }, partial };
+  const data = { logNo, title: item.title, date: item.date, link: item.link, thumb: item.thumb, category: cat, html, tail: { disclaimer: tail.disclaimer }, partial };
   blogPostCache.set(logNo, { at: Date.now(), data });
   if (blogPostCache.size > 60) blogPostCache.delete(blogPostCache.keys().next().value);
   return data;
@@ -1417,5 +1420,5 @@ function configReport() {
 const PORT = process.env.PORT || 3000;
 // Vercel(서버리스)에서는 플랫폼이 요청을 전달하므로 직접 listen하지 않음. 로컬/일반 서버에서만 listen.
 if (!process.env.VERCEL) {
-  app.listen(PORT, () => { console.log(`▶ server on http://localhost:${PORT}`); configReport(); checkRagStore(); verifyMail(); });
+  app.listen(PORT, () => { console.log(`▶ server on http://localhost:${PORT}`); configReport(); checkRagStore(); verifyMail(); blogListForPost(); });
 }
