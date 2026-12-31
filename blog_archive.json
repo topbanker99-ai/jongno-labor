@@ -1,8 +1,16 @@
 {
  "source": "https://rss.blog.naver.com/crydia.xml",
- "updated": "2026-12-31T17:23:58.598Z",
- "count": 64,
+ "updated": "2026-12-31T23:45:38.965Z",
+ "count": 65,
  "items": [
+  {
+   "logNo": "224538994025",
+   "title": "2027년 달라지는 노동법, 월별 시행 일정",
+   "link": "https://blog.naver.com/crydia/224538994025",
+   "date": "2027-01-01",
+   "thumb": "https://blogthumb.pstatic.net/MjAyNjEyMzBfMjgg/MDAxNzk4NjAwNzEwOTEw.I-wLyMNGu5HZZYhqd5QDHdrnkLNiX8NO2h2zNGWt_sog.44EErZ5fQTZDVMzJX641JF7LJXARNmAaxQYiq1ComZ4g.PNG/image.png?type=w3",
+   "category": "일 이야기"
+  },
   {
    "logNo": "224538529858",
    "title": "리허설과 준비시간은 근로시간일까, 주 13시간 계약과 15시간 기준",
